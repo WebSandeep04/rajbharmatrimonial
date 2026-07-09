@@ -13,6 +13,9 @@ use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 */
 
 Route::post('/auth/google-login', [AuthController::class, 'googleLogin']);
+Route::post('/auth/login', [AuthController::class, 'login']);
+Route::post('/auth/forgot-password', [AuthController::class, 'forgotPassword']);
+Route::post('/auth/reset-password', [AuthController::class, 'resetPassword']);
 
 Route::get('/user', function (Request $request) {
     return $request->user();
@@ -22,6 +25,7 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::get('/profile', [AuthController::class, 'profile']);
     Route::put('/profile', [AuthController::class, 'updateProfile']);
+    Route::post('/user/set-password', [AuthController::class, 'setPassword']);
     Route::post('/fcm-token', [AuthController::class, 'updateFcmToken']);
     Route::post('/chat/notify', [\App\Http\Controllers\Api\MatchController::class, 'notifyChat']);
     Route::get('/matches', [\App\Http\Controllers\Api\MatchController::class, 'getRecommendedMatches']);

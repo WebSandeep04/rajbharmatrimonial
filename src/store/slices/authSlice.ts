@@ -117,6 +117,65 @@ export const loginWithGoogle = createAsyncThunk(
   }
 );
 
+export const loginWithEmail = createAsyncThunk(
+  'auth/loginWithEmail',
+  async (credentials: { email: string; password: string }, { rejectWithValue }) => {
+    try {
+      const api = require('../../services/api').default;
+      const response = await api.post('/auth/login', credentials);
+
+      if (response.data && response.data.token) {
+        await AsyncStorage.setItem('userToken', response.data.token);
+        await AsyncStorage.setItem('userInfo', JSON.stringify(response.data.user));
+        return { token: response.data.token, userInfo: response.data.user };
+      } else {
+        throw new Error('Invalid response from server');
+      }
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || error.message || 'An error occurred during login');
+    }
+  }
+);
+
+export const setPassword = createAsyncThunk(
+  'auth/setPassword',
+  async (data: { password: string; password_confirmation: string }, { rejectWithValue }) => {
+    try {
+      const api = require('../../services/api').default;
+      const response = await api.post('/user/set-password', data);
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || error.message || 'Failed to update password');
+    }
+  }
+);
+
+export const forgotPassword = createAsyncThunk(
+  'auth/forgotPassword',
+  async (data: { email: string }, { rejectWithValue }) => {
+    try {
+      const api = require('../../services/api').default;
+      const response = await api.post('/auth/forgot-password', data);
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || error.message || 'Failed to send OTP');
+    }
+  }
+);
+
+export const resetPassword = createAsyncThunk(
+  'auth/resetPassword',
+  async (data: { email: string; otp: string; password: string; password_confirmation: string }, { rejectWithValue }) => {
+    try {
+      const api = require('../../services/api').default;
+      const response = await api.post('/auth/reset-password', data);
+      return response.data;
+    } catch (error: any) {
+      return rejectWithValue(error.response?.data?.message || error.message || 'Failed to reset password');
+    }
+  }
+);
+
 const authSlice = createSlice({
   name: 'auth',
   initialState,
@@ -178,6 +237,22 @@ const authSlice = createSlice({
         state.error = null;
       })
       .addCase(loginWithGoogle.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload as string;
+      })
+      // loginWithEmail
+      .addCase(loginWithEmail.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(loginWithEmail.fulfilled, (state, action) => {
+        state.token = action.payload.token;
+        state.userInfo = action.payload.userInfo;
+        state.isAuthenticated = true;
+        state.loading = false;
+        state.error = null;
+      })
+      .addCase(loginWithEmail.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload as string;
       });

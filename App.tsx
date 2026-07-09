@@ -21,6 +21,9 @@ import ChatScreen from './src/screens/ChatScreen';
 import PremiumScreen from './src/screens/PremiumScreen';
 
 import NotificationsScreen from './src/screens/NotificationsScreen';
+import ChangePasswordScreen from './src/screens/ChangePasswordScreen';
+import ForgotPasswordScreen from './src/screens/ForgotPasswordScreen';
+import ResetPasswordScreen from './src/screens/ResetPasswordScreen';
 
 const Stack = createNativeStackNavigator();
 
@@ -52,6 +55,9 @@ function App() {
             <Stack.Screen name="Chat" component={ChatScreen} />
             <Stack.Screen name="Premium" component={PremiumScreen} />
             <Stack.Screen name="Notifications" component={NotificationsScreen} />
+            <Stack.Screen name="ChangePassword" component={ChangePasswordScreen} />
+            <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
+            <Stack.Screen name="ResetPassword" component={ResetPasswordScreen} />
           </Stack.Navigator>
         </NavigationContainer>
       </SafeAreaProvider>

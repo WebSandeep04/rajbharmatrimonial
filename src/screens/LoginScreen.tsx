@@ -6,21 +6,27 @@ import {
   ActivityIndicator,
   Alert,
   StatusBar,
+  TextInput,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import { Eye, EyeOff } from 'lucide-react-native';
 import { useNavigation, CommonActions } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
-import { loginWithGoogle } from '../store/slices/authSlice';
+import { loginWithGoogle, loginWithEmail } from '../store/slices/authSlice';
 import { styles } from '../styles/LoginScreenStyles';
 
 const LoginScreen = () => {
   const navigation = useNavigation();
   const dispatch = useAppDispatch();
   const { loading } = useAppSelector(state => state.auth);
+
+  const [email, setEmail] = React.useState('');
+  const [password, setPassword] = React.useState('');
+  const [showPassword, setShowPassword] = React.useState(false);
 
   useEffect(() => {
     GoogleSignin.configure({
@@ -32,6 +38,33 @@ const LoginScreen = () => {
     try {
       const resultAction = await dispatch(loginWithGoogle());
       if (loginWithGoogle.fulfilled.match(resultAction)) {
+        const user = resultAction.payload.userInfo;
+        const isProfileComplete = !!user.religion_id;
+
+        navigation.dispatch(
+          CommonActions.reset({
+            index: 0,
+            routes: [{ name: isProfileComplete ? 'Main' : 'ProfileSetup' }],
+          })
+        );
+      } else {
+        if (resultAction.payload) {
+          Alert.alert('Login Failed', resultAction.payload as string);
+        }
+      }
+    } catch (error: any) {
+      console.error('Unexpected login error:', error);
+    }
+  };
+
+  const onEmailLoginPress = async () => {
+    if (!email || !password) {
+      Alert.alert('Validation Error', 'Please enter email and password.');
+      return;
+    }
+    try {
+      const resultAction = await dispatch(loginWithEmail({ email, password }));
+      if (loginWithEmail.fulfilled.match(resultAction)) {
         const user = resultAction.payload.userInfo;
         const isProfileComplete = !!user.religion_id;
 
@@ -73,6 +106,52 @@ const LoginScreen = () => {
 
           {/* Action Section */}
           <View style={styles.actionContainer}>
+            <View style={styles.inputContainer}>
+              <TextInput
+                style={styles.input}
+                placeholder="Email address"
+                placeholderTextColor={colors.textLight}
+                keyboardType="email-address"
+                autoCapitalize="none"
+                value={email}
+                onChangeText={setEmail}
+              />
+              <View style={styles.passwordInputWrapper}>
+                <TextInput
+                  style={styles.passwordInputField}
+                  placeholder="Password"
+                  placeholderTextColor={colors.textLight}
+                  secureTextEntry={!showPassword}
+                  value={password}
+                  onChangeText={setPassword}
+                />
+                <TouchableOpacity onPress={() => setShowPassword(!showPassword)} style={styles.eyeBtn}>
+                  {showPassword ? <EyeOff color={colors.textLight} size={20} /> : <Eye color={colors.textLight} size={20} />}
+                </TouchableOpacity>
+              </View>
+            </View>
+
+            <TouchableOpacity 
+              style={[styles.primaryButton, loading && styles.buttonDisabled]}
+              onPress={onEmailLoginPress}
+              disabled={loading}
+            >
+              {loading ? (
+                <ActivityIndicator color={colors.surface} />
+              ) : (
+                <Text style={styles.primaryButtonText}>Sign In</Text>
+              )}
+            </TouchableOpacity>
+
+            <TouchableOpacity onPress={() => navigation.navigate('ForgotPassword' as never)}>
+              <Text style={styles.forgotPasswordText}>Forgot Password?</Text>
+            </TouchableOpacity>
+
+            <View style={styles.orContainer}>
+              <View style={styles.orLine} />
+              <Text style={styles.orText}>OR</Text>
+              <View style={styles.orLine} />
+            </View>
             <TouchableOpacity
               style={[styles.googleButton, loading && styles.buttonDisabled]}
               onPress={onGoogleButtonPress}

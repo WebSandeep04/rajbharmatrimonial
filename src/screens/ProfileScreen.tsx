@@ -126,8 +126,8 @@ const ProfileScreen = () => {
     );
   };
 
-  const renderOption = (icon: React.ReactNode, title: string, color: string = colors.textDark) => (
-    <TouchableOpacity style={styles.optionRow}>
+  const renderOption = (icon: React.ReactNode, title: string, color: string = colors.textDark, onPress?: () => void) => (
+    <TouchableOpacity style={styles.optionRow} onPress={onPress}>
       <View style={styles.optionLeft}>
         <View style={styles.iconContainer}>
           {icon}
@@ -220,6 +220,8 @@ const ProfileScreen = () => {
           <Text style={styles.sectionTitle}>Account Settings</Text>
           <View style={styles.card}>
             {renderOption(<Settings size={22} color={colors.primary} />, 'Preferences')}
+            <View style={styles.divider} />
+            {renderOption(<Shield size={22} color={colors.primary} />, 'Set / Change Password', colors.textDark, () => navigation.navigate('ChangePassword' as never))}
             <View style={styles.divider} />
             {renderOption(<Bell size={22} color={colors.primary} />, 'Notifications')}
             <View style={styles.divider} />
