@@ -7,6 +7,7 @@ import {
   Alert,
   StatusBar,
   TextInput,
+  Image,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
@@ -85,19 +86,20 @@ const LoginScreen = () => {
   };
 
   return (
-    <LinearGradient 
-      colors={[colors.background, colors.accentBeige]} 
+    <LinearGradient
+      colors={[colors.background, colors.background]}
       style={styles.container}
     >
       <SafeAreaView style={styles.safeArea}>
         <StatusBar hidden={true} />
-        
+
         <View style={styles.contentContainer}>
           {/* Header Section */}
           <View style={styles.header}>
-            <View style={styles.logoCircle}>
-              <Text style={styles.logoText}>RM</Text>
-            </View>
+            <Image
+              source={require('../assets/logo.png')}
+              style={{ width: 150, height: 150, resizeMode: 'contain', marginBottom: 15 }}
+            />
             <Text style={typography.h2}>Welcome Back</Text>
             <Text style={styles.subtitle}>
               Sign in to continue your journey towards a meaningful relationship.
@@ -131,7 +133,7 @@ const LoginScreen = () => {
               </View>
             </View>
 
-            <TouchableOpacity 
+            <TouchableOpacity
               style={[styles.primaryButton, loading && styles.buttonDisabled]}
               onPress={onEmailLoginPress}
               disabled={loading}

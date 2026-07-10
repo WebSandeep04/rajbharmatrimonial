@@ -47,10 +47,10 @@ const SplashScreen = () => {
   return (
     <View style={styles.container}>
       <View style={styles.logoContainer}>
-        {/* Placeholder for Logo */}
-        <View style={styles.logoPlaceholder}>
-          <Text style={styles.logoText}>R</Text>
-        </View>
+        <Image
+          source={require('../assets/logo.png')}
+          style={{ width: 120, height: 120, resizeMode: 'contain', marginBottom: 20 }}
+        />
         <Text style={styles.title}>Rajbhar Matrimonial</Text>
         <Text style={styles.tagline}>Find your perfect match today</Text>
       </View>
