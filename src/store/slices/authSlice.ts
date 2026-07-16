@@ -127,6 +127,17 @@ export const loginWithEmail = createAsyncThunk(
       if (response.data && response.data.token) {
         await AsyncStorage.setItem('userToken', response.data.token);
         await AsyncStorage.setItem('userInfo', JSON.stringify(response.data.user));
+        
+        // Authenticate with Firebase if custom token is provided
+        if (response.data.firebase_token) {
+          try {
+            await auth().signInWithCustomToken(response.data.firebase_token);
+          } catch (firebaseError) {
+            console.error('Firebase custom auth failed:', firebaseError);
+            // We don't fail the entire login if Firebase fails, but chat won't work
+          }
+        }
+        
         return { token: response.data.token, userInfo: response.data.user };
       } else {
         throw new Error('Invalid response from server');

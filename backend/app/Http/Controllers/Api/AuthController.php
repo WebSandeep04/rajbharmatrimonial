@@ -158,9 +158,23 @@ class AuthController extends Controller
 
         $token = $user->createToken('auth_token')->plainTextToken;
 
+        $firebaseToken = null;
+        try {
+            $firebaseCredentialsPath = storage_path('app/firebase-auth.json');
+            if (file_exists($firebaseCredentialsPath)) {
+                $factory = (new Factory)->withServiceAccount($firebaseCredentialsPath);
+                $auth = $factory->createAuth();
+                // Ensure we use the user's ID as the uid to match the chat room rules
+                $firebaseToken = (string) $auth->createCustomToken((string) $user->id);
+            }
+        } catch (\Exception $e) {
+            Log::error('Failed to create Firebase custom token: ' . $e->getMessage());
+        }
+
         return response()->json([
             'user' => $user,
             'token' => $token,
+            'firebase_token' => $firebaseToken,
         ], 200);
     }
 
