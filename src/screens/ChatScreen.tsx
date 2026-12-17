@@ -86,11 +86,11 @@ const ChatScreen = () => {
   const onSend = useCallback((newMessages: IMessage[] = []) => {
     if (!activeRoomId) return;
 
-    // Premium Check: Prevent non-premium users from sending messages
-    if (!userInfo?.is_premium) {
-      setPremiumAlertVisible(true);
-      return;
-    }
+    // Temporarily disabled: Premium Check: Prevent non-premium users from sending messages
+    // if (!userInfo?.is_premium) {
+    //   setPremiumAlertVisible(true);
+    //   return;
+    // }
 
     dispatch(sendChatMessage({ 
       roomId: activeRoomId, 
@@ -142,9 +142,9 @@ const ChatScreen = () => {
               name: currentUser.name,
               avatar: currentUser.avatar,
             }}
-            placeholder={userInfo?.is_premium ? "Type a message..." : "Premium required to send messages"}
+            placeholder="Type a message..."
             textInputProps={{
-              editable: !!userInfo?.is_premium,
+              editable: true,
             }}
             alwaysShowSend
             renderAvatar={null}
@@ -172,22 +172,11 @@ const ChatScreen = () => {
               />
             )}
             renderInputToolbar={(props) => (
-              !userInfo?.is_premium ? (
-                <TouchableOpacity 
-                  style={[styles.inputToolbar, { justifyContent: 'center', alignItems: 'center', backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: '#eee', padding: 15 }]} 
-                  onPress={() => {
-                    setPremiumAlertVisible(true);
-                  }}
-                >
-                  <Text style={{ color: colors.primary, fontWeight: 'bold', fontSize: 16 }}>Upgrade to Premium to send messages</Text>
-                </TouchableOpacity>
-              ) : (
-                <InputToolbar
-                  {...props}
-                  containerStyle={styles.inputToolbar}
-                  primaryStyle={{ alignItems: 'center' }}
-                />
-              )
+              <InputToolbar
+                {...props}
+                containerStyle={styles.inputToolbar}
+                primaryStyle={{ alignItems: 'center' }}
+              />
             )}
             renderSend={(props) => (
               <TouchableOpacity

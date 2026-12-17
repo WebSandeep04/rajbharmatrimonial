@@ -68,11 +68,13 @@ const HomeScreen = () => {
           <NearbyMatches />
         </FadeInView>
 
+        {/* Temporarily disabled: PremiumBanner
         {!userInfo?.is_premium && (
           <FadeInView delay={500}>
             <PremiumBanner />
           </FadeInView>
         )}
+        */}
 
         <FadeInView delay={600}>
           <SuccessStories />
