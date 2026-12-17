@@ -54,11 +54,15 @@ class AuthController extends Controller
                     'profile_photo' => $picture,
                 ]);
             } else {
-                // Update user details if they changed
+                if (!$user->is_active) {
+                    return response()->json(['message' => 'Your account has been deactivated. Please contact support.'], 403);
+                }
+
+                // Link firebase_uid without overwriting user's custom name or profile photo
                 $user->update([
-                    'firebase_uid' => $uid, // Link in case we matched by email
-                    'name' => $name ?? $user->name,
-                    'profile_photo' => $picture ?? $user->profile_photo,
+                    'firebase_uid' => $uid,
+                    'name' => $user->name ?: ($name ?? 'Unknown'),
+                    'profile_photo' => $user->profile_photo ?: $picture,
                 ]);
             }
 
@@ -152,8 +156,12 @@ class AuthController extends Controller
 
         $user = User::where('email', $request->email)->first();
 
-        if (!$user || !Hash::check($request->password, $user->password)) {
+        if (!$user || !$user->password || !Hash::check($request->password, $user->password)) {
             return response()->json(['message' => 'Invalid email or password'], 401);
+        }
+
+        if (!$user->is_active) {
+            return response()->json(['message' => 'Your account has been deactivated. Please contact support.'], 403);
         }
 
         $token = $user->createToken('auth_token')->plainTextToken;

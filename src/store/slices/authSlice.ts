@@ -2,6 +2,7 @@ import { createSlice, createAsyncThunk, PayloadAction } from '@reduxjs/toolkit';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import auth from '@react-native-firebase/auth';
 import { GoogleSignin } from '@react-native-google-signin/google-signin';
+import api from '../../services/api';
 
 export interface UserInfo {
   id?: number | string;
@@ -54,6 +55,12 @@ export const logoutUser = createAsyncThunk(
   'auth/logoutUser',
   async (_, { rejectWithValue }) => {
     try {
+      try {
+        await api.post('/logout');
+      } catch (e) {
+        // Proceed with local logout even if backend token revocation fails
+      }
+
       await AsyncStorage.removeItem('userToken');
       await AsyncStorage.removeItem('userInfo');
       
@@ -95,9 +102,6 @@ export const loginWithGoogle = createAsyncThunk(
         throw new Error('Failed to retrieve Firebase ID token');
       }
 
-      // We need to import api here or assume it's imported at the top. Wait, we didn't import api in authSlice.ts!
-      // Let me just add the import at the top later, but for now I'll use require to be safe, or just import it.
-      const api = require('../../services/api').default;
       const response = await api.post('/auth/google-login', {
         id_token: firebaseToken,
       });
@@ -112,7 +116,7 @@ export const loginWithGoogle = createAsyncThunk(
     } catch (error: any) {
       // Clean up on failure
       try { await GoogleSignin.signOut(); } catch (e) {}
-      return rejectWithValue(error.message || 'An error occurred during login');
+      return rejectWithValue(error.response?.data?.message || error.message || 'An error occurred during login');
     }
   }
 );
@@ -121,7 +125,6 @@ export const loginWithEmail = createAsyncThunk(
   'auth/loginWithEmail',
   async (credentials: { email: string; password: string }, { rejectWithValue }) => {
     try {
-      const api = require('../../services/api').default;
       const response = await api.post('/auth/login', credentials);
 
       if (response.data && response.data.token) {
@@ -152,7 +155,6 @@ export const setPassword = createAsyncThunk(
   'auth/setPassword',
   async (data: { password: string; password_confirmation: string }, { rejectWithValue }) => {
     try {
-      const api = require('../../services/api').default;
       const response = await api.post('/user/set-password', data);
       return response.data;
     } catch (error: any) {

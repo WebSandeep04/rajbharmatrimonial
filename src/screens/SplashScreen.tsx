@@ -14,11 +14,11 @@ const SplashScreen = () => {
       try {
         const resultAction = await dispatch(loadUserFromStorage());
         if (loadUserFromStorage.fulfilled.match(resultAction)) {
-          // Navigate to Main
+          const isProfileComplete = !!resultAction.payload.userInfo?.religion_id;
           navigation.dispatch(
             CommonActions.reset({
               index: 0,
-              routes: [{ name: 'Main' }],
+              routes: [{ name: isProfileComplete ? 'Main' : 'ProfileSetup' }],
             })
           );
         } else {
