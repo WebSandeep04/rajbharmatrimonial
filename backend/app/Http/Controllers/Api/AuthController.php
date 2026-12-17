@@ -173,7 +173,7 @@ class AuthController extends Controller
                 $factory = (new Factory)->withServiceAccount($firebaseCredentialsPath);
                 $auth = $factory->createAuth();
                 // Ensure we use the user's ID as the uid to match the chat room rules
-                $firebaseToken = (string) $auth->createCustomToken((string) $user->id);
+                $firebaseToken = $auth->createCustomToken((string) $user->id)->toString();
             }
         } catch (\Exception $e) {
             Log::error('Failed to create Firebase custom token: ' . $e->getMessage());
