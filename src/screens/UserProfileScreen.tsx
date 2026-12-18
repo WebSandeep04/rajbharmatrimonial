@@ -1,5 +1,5 @@
-import React, { useEffect, useState } from 'react';
-import { View, Text, Image, ScrollView, TouchableOpacity, ActivityIndicator, Modal, Alert } from 'react-native';
+import React, { useEffect, useState, useRef } from 'react';
+import { View, Text, Image, ScrollView, TouchableOpacity, ActivityIndicator, Modal, Alert, Animated } from 'react-native';
 import { useRoute, useNavigation, useFocusEffect } from '@react-navigation/native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { ChevronLeft, MapPin, Briefcase, GraduationCap, CheckCircle2, X } from 'lucide-react-native';
@@ -42,13 +42,7 @@ const UserProfileScreen = () => {
   };
 
   if (loading) {
-    return (
-      <SafeAreaView style={styles.centerContainer}>
-        <View style={{ flex: 1, justifyContent: 'center', alignItems: 'center' }}>
-          <ActivityIndicator size="large" color={colors.primary} />
-        </View>
-      </SafeAreaView>
-    );
+    return <UserProfileSkeleton />;
   }
 
   if (!profile) {
@@ -223,6 +217,36 @@ const UserProfileScreen = () => {
         showCrownIcon={true}
       />
 
+    </SafeAreaView>
+  );
+};
+
+const UserProfileSkeleton = () => {
+  const pulse = useRef(new Animated.Value(0.4)).current;
+
+  useEffect(() => {
+    const loop = Animated.loop(
+      Animated.sequence([
+        Animated.timing(pulse, { toValue: 1, duration: 750, useNativeDriver: true }),
+        Animated.timing(pulse, { toValue: 0.4, duration: 750, useNativeDriver: true }),
+      ])
+    );
+    loop.start();
+    return () => loop.stop();
+  }, [pulse]);
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+      <ScrollView style={{ flex: 1, width: '100%' }} showsVerticalScrollIndicator={false} contentContainerStyle={{ paddingBottom: 24 }}>
+        <Animated.View style={{ width: '100%', height: 340, backgroundColor: '#E5E7EB', opacity: pulse }} />
+        <View style={{ padding: 20, gap: 14 }}>
+          <Animated.View style={{ width: '55%', height: 26, borderRadius: 8, backgroundColor: '#E5E7EB', opacity: pulse }} />
+          <Animated.View style={{ width: '38%', height: 16, borderRadius: 6, backgroundColor: '#E5E7EB', opacity: pulse }} />
+          <Animated.View style={{ width: '100%', height: 48, borderRadius: 12, backgroundColor: '#E5E7EB', opacity: pulse, marginTop: 6 }} />
+          <Animated.View style={{ width: '100%', height: 110, borderRadius: 14, backgroundColor: '#E5E7EB', opacity: pulse, marginTop: 6 }} />
+          <Animated.View style={{ width: '100%', height: 110, borderRadius: 14, backgroundColor: '#E5E7EB', opacity: pulse }} />
+        </View>
+      </ScrollView>
     </SafeAreaView>
   );
 };

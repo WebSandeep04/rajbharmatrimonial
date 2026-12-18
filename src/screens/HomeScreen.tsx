@@ -19,8 +19,8 @@ import { colors } from '../theme/colors';
 
 const { width, height } = Dimensions.get('window');
 const SWIPE_THRESHOLD = width * 0.25;
-const CARD_WIDTH = width - 32;
-const CARD_HEIGHT = Math.min(height * 0.62, 520);
+const CARD_WIDTH = width - 24;
+const CARD_HEIGHT = height * 0.68;
 
 const SkeletonCard = () => {
   const pulse = useRef(new Animated.Value(0.4)).current;
@@ -37,7 +37,7 @@ const SkeletonCard = () => {
   }, [pulse]);
 
   return (
-    <View style={{ alignItems: 'center' }}>
+    <View style={{ flex: 1, width: '100%', alignItems: 'center' }}>
       <Animated.View style={[localStyles.skeletonCard, { opacity: pulse }]}>
         <View style={localStyles.skeletonFooter}>
           <View style={[localStyles.skeletonLine, { width: '60%', height: 22 }]} />
@@ -45,11 +45,6 @@ const SkeletonCard = () => {
           <View style={[localStyles.skeletonLine, { width: '35%', height: 14, marginTop: 8 }]} />
         </View>
       </Animated.View>
-      <View style={localStyles.actionsRow}>
-        <Animated.View style={[localStyles.actionBtn, { opacity: pulse, backgroundColor: '#E5E7EB' }]} />
-        <Animated.View style={[localStyles.actionBtn, localStyles.likeBtn, { opacity: pulse, backgroundColor: '#E5E7EB' }]} />
-        <Animated.View style={[localStyles.actionBtn, { opacity: pulse, backgroundColor: '#E5E7EB' }]} />
-      </View>
     </View>
   );
 };
@@ -65,9 +60,11 @@ const HomeScreen = () => {
   const isAnimating = useRef(false);
   const currentIndexRef = useRef(currentIndex);
   const profilesLengthRef = useRef(profiles.length);
+  const profilesRef = useRef(profiles);
 
   currentIndexRef.current = currentIndex;
   profilesLengthRef.current = profiles.length;
+  profilesRef.current = profiles;
 
   const fetchMatches = useCallback(async () => {
     setLoading(true);
@@ -120,12 +117,19 @@ const HomeScreen = () => {
 
   const panResponder = useRef(
     PanResponder.create({
-      onStartShouldSetPanResponder: () => false,
+      onStartShouldSetPanResponder: () => true,
       onMoveShouldSetPanResponder: (_, gesture) => Math.abs(gesture.dx) > 10 && Math.abs(gesture.dx) > Math.abs(gesture.dy),
       onPanResponderMove: (_, gesture) => {
         position.setValue({ x: gesture.dx, y: gesture.dy * 0.2 });
       },
       onPanResponderRelease: (_, gesture) => {
+        if (Math.abs(gesture.dx) < 10 && Math.abs(gesture.dy) < 10) {
+          const profile = profilesRef.current[currentIndexRef.current];
+          if (profile?.id) {
+            navigation.navigate('UserProfile', { userId: profile.id });
+          }
+          return;
+        }
         if (gesture.dx < -SWIPE_THRESHOLD) {
           animateSwipe('left');
         } else if (gesture.dx > SWIPE_THRESHOLD) {
@@ -165,6 +169,7 @@ const HomeScreen = () => {
   });
 
   const currentProfile = profiles[currentIndex];
+  const nextProfile = profiles[currentIndex + 1];
 
   return (
     <View style={localStyles.container}>
@@ -185,25 +190,38 @@ const HomeScreen = () => {
           </View>
         ) : (
           <>
-            <Animated.View
-              key={currentProfile.id}
-              {...panResponder.panHandlers}
-              style={[
-                localStyles.card,
-                {
-                  transform: [
-                    { translateX: position.x },
-                    { translateY: position.y },
-                    { rotate },
-                  ],
-                },
-              ]}
-            >
-              <TouchableOpacity
-                activeOpacity={0.95}
-                style={localStyles.cardTouchable}
-                onPress={() => navigation.navigate('UserProfile', { userId: currentProfile.id })}
+            <View style={localStyles.deckContainer}>
+              {nextProfile && (
+                <View style={[localStyles.card, localStyles.nextCard]}>
+                  <Image
+                    source={{
+                      uri:
+                        nextProfile.image ||
+                        nextProfile.profile_photo ||
+                        nextProfile.avatar ||
+                        'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png',
+                    }}
+                    style={localStyles.cardImage}
+                    resizeMode="cover"
+                  />
+                </View>
+              )}
+
+              <Animated.View
+                key={currentProfile.id}
+                {...panResponder.panHandlers}
+                style={[
+                  localStyles.card,
+                  {
+                    transform: [
+                      { translateX: position.x },
+                      { translateY: position.y },
+                      { rotate },
+                    ],
+                  },
+                ]}
               >
+              <View style={localStyles.cardTouchable}>
                 <Image
                   source={{
                     uri:
@@ -215,6 +233,18 @@ const HomeScreen = () => {
                   style={localStyles.cardImage}
                   resizeMode="cover"
                 />
+
+                <TouchableOpacity
+                  style={localStyles.topRightHeart}
+                  activeOpacity={0.85}
+                  onPress={() => handleLike(currentProfile.id)}
+                >
+                  <Heart
+                    size={26}
+                    color={likedIds.includes(currentProfile.id) ? colors.primary : '#FFFFFF'}
+                    fill={likedIds.includes(currentProfile.id) ? colors.primary : 'rgba(0,0,0,0.35)'}
+                  />
+                </TouchableOpacity>
 
                 <LinearGradient
                   colors={['transparent', 'rgba(0,0,0,0.85)']}
@@ -252,42 +282,8 @@ const HomeScreen = () => {
                     {currentIndex + 1} / {profiles.length} • Swipe right (prev) / left (next)
                   </Text>
                 </LinearGradient>
-              </TouchableOpacity>
+              </View>
             </Animated.View>
-
-            <View style={localStyles.actionsRow}>
-              <TouchableOpacity
-                style={[localStyles.actionBtn, currentIndex === 0 && localStyles.disabledBtn]}
-                disabled={currentIndex === 0}
-                onPress={() => animateSwipe('right')}
-              >
-                <ChevronLeft size={28} color={currentIndex === 0 ? '#9CA3AF' : colors.textDark} />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[localStyles.actionBtn, localStyles.likeBtn]}
-                onPress={() => handleLike(currentProfile.id)}
-              >
-                <Heart
-                  size={28}
-                  color={colors.primary}
-                  fill={likedIds.includes(currentProfile.id) ? colors.primary : 'transparent'}
-                />
-              </TouchableOpacity>
-
-              <TouchableOpacity
-                style={[
-                  localStyles.actionBtn,
-                  currentIndex >= profiles.length - 1 && localStyles.disabledBtn,
-                ]}
-                disabled={currentIndex >= profiles.length - 1}
-                onPress={() => animateSwipe('left')}
-              >
-                <ChevronRight
-                  size={28}
-                  color={currentIndex >= profiles.length - 1 ? '#9CA3AF' : colors.textDark}
-                />
-              </TouchableOpacity>
             </View>
           </>
         )}
@@ -303,14 +299,23 @@ const localStyles = StyleSheet.create({
   },
   centerArea: {
     flex: 1,
-    justifyContent: 'center',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    paddingHorizontal: 16,
+    paddingHorizontal: 12,
+    paddingTop: 6,
+    paddingBottom: 12,
+  },
+  deckContainer: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   card: {
-    width: CARD_WIDTH,
-    height: CARD_HEIGHT,
-    borderRadius: 20,
+    position: 'absolute',
+    width: '100%',
+    height: '100%',
+    borderRadius: 22,
     backgroundColor: colors.surface,
     overflow: 'hidden',
     elevation: 6,
@@ -318,6 +323,10 @@ const localStyles = StyleSheet.create({
     shadowOffset: { width: 0, height: 4 },
     shadowOpacity: 0.2,
     shadowRadius: 8,
+  },
+  nextCard: {
+    transform: [{ scale: 0.96 }, { translateY: 10 }],
+    opacity: 0.85,
   },
   cardTouchable: {
     flex: 1,
@@ -360,33 +369,16 @@ const localStyles = StyleSheet.create({
     fontSize: 12,
     color: '#D1D5DB',
   },
-  actionsRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    marginTop: 18,
-    gap: 24,
-  },
-  actionBtn: {
-    width: 56,
-    height: 56,
-    borderRadius: 28,
-    backgroundColor: '#FFFFFF',
+  topRightHeart: {
+    position: 'absolute',
+    top: 16,
+    right: 16,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
+    backgroundColor: 'rgba(0,0,0,0.35)',
     justifyContent: 'center',
     alignItems: 'center',
-    elevation: 4,
-    shadowColor: '#000',
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.15,
-    shadowRadius: 4,
-  },
-  likeBtn: {
-    width: 64,
-    height: 64,
-    borderRadius: 32,
-  },
-  disabledBtn: {
-    opacity: 0.5,
   },
   emptyContainer: {
     alignItems: 'center',
@@ -418,9 +410,9 @@ const localStyles = StyleSheet.create({
     fontSize: 15,
   },
   skeletonCard: {
-    width: CARD_WIDTH,
-    height: CARD_HEIGHT,
-    borderRadius: 20,
+    flex: 1,
+    width: '100%',
+    borderRadius: 22,
     backgroundColor: '#E5E7EB',
     justifyContent: 'flex-end',
     padding: 20,
