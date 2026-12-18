@@ -34,6 +34,7 @@ Route::middleware('auth:sanctum')->group(function () {
 
     Route::post('/connections/send', [\App\Http\Controllers\Api\ConnectionController::class, 'sendRequest']);
     Route::post('/connections/{id}/respond', [\App\Http\Controllers\Api\ConnectionController::class, 'respondRequest']);
+    Route::delete('/connections/{id}/cancel', [\App\Http\Controllers\Api\ConnectionController::class, 'cancelRequest']);
     Route::get('/connections/pending', [\App\Http\Controllers\Api\ConnectionController::class, 'getPendingRequests']);
     Route::get('/connections', [\App\Http\Controllers\Api\ConnectionController::class, 'getConnections']);
     Route::get('/connections/status/{userId}', [\App\Http\Controllers\Api\ConnectionController::class, 'getConnectionStatus']);

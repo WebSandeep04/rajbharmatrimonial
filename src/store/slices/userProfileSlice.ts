@@ -48,6 +48,9 @@ export const handleConnectAction = createAsyncThunk(
       if (connectionStatus === 'none') {
         const res = await api.post('/connections/send', { receiver_id: userId });
         return { status: 'request_sent', connectionId: res.data.connection.id };
+      } else if (connectionStatus === 'request_sent' && connectionId) {
+        await api.delete(`/connections/${connectionId}/cancel`);
+        return { status: 'none', connectionId: null };
       } else if (connectionStatus === 'request_received' && connectionId) {
         await api.post(`/connections/${connectionId}/respond`, { action: 'accept' });
         return { status: 'connected', connectionId };

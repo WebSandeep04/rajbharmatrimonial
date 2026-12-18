@@ -156,4 +156,20 @@ class ConnectionController extends Controller
 
         return response()->json(['status' => 'none']);
     }
+
+    public function cancelRequest(Request $request, $id)
+    {
+        $connection = Connection::where('id', $id)
+            ->where('sender_id', $request->user()->id)
+            ->where('status', 'pending')
+            ->first();
+
+        if (!$connection) {
+            return response()->json(['message' => 'Pending connection request not found'], 404);
+        }
+
+        $connection->delete();
+
+        return response()->json(['message' => 'Connection request cancelled']);
+    }
 }

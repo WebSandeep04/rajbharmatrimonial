@@ -10,7 +10,7 @@ import {
   TouchableOpacity,
   StyleSheet,
 } from 'react-native';
-import { useNavigation } from '@react-navigation/native';
+import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { ChevronLeft, ChevronRight, Heart, CheckCircle2, MapPin, Briefcase, RefreshCw } from 'lucide-react-native';
 import TopAppBar from '../components/home/TopAppBar';
@@ -54,7 +54,7 @@ const HomeScreen = () => {
   const [profiles, setProfiles] = useState<any[]>([]);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [loading, setLoading] = useState(true);
-  const [likedIds, setLikedIds] = useState<number[]>([]);
+  const [sentConnections, setSentConnections] = useState<Record<number, number>>({});
 
   const position = useRef(new Animated.ValueXY()).current;
   const isAnimating = useRef(false);
@@ -82,6 +82,24 @@ const HomeScreen = () => {
   useEffect(() => {
     fetchMatches();
   }, [fetchMatches]);
+
+  useFocusEffect(
+    useCallback(() => {
+      api.get('/connections/pending')
+        .then((res) => {
+          const sent = res.data?.sent || [];
+          const map: Record<number, number> = {};
+          sent.forEach((item: any) => {
+            const receiverId = item.receiver_id || item.receiver?.id;
+            if (receiverId && item.id) {
+              map[receiverId] = item.id;
+            }
+          });
+          setSentConnections(map);
+        })
+        .catch(() => {});
+    }, [])
+  );
 
   useEffect(() => {
     position.setValue({ x: 0, y: 0 });
@@ -153,10 +171,27 @@ const HomeScreen = () => {
   ).current;
 
   const handleLike = async (userId: number) => {
-    if (likedIds.includes(userId)) return;
+    const existingConnectionId = sentConnections[userId];
+    if (existingConnectionId) {
+      try {
+        await api.delete(`/connections/${existingConnectionId}/cancel`);
+        setSentConnections((prev) => {
+          const next = { ...prev };
+          delete next[userId];
+          return next;
+        });
+      } catch (err) {
+        console.error('Failed to cancel connection request', err);
+      }
+      return;
+    }
+
     try {
-      await api.post('/connections/send', { receiver_id: userId });
-      setLikedIds((prev) => [...prev, userId]);
+      const res = await api.post('/connections/send', { receiver_id: userId });
+      const newId = res.data?.connection?.id;
+      if (newId) {
+        setSentConnections((prev) => ({ ...prev, [userId]: newId }));
+      }
     } catch (err) {
       console.error('Failed to send connection request', err);
     }
@@ -237,12 +272,13 @@ const HomeScreen = () => {
                 <TouchableOpacity
                   style={localStyles.topRightHeart}
                   activeOpacity={0.85}
+                  hitSlop={{ top: 14, bottom: 14, left: 14, right: 14 }}
                   onPress={() => handleLike(currentProfile.id)}
                 >
                   <Heart
                     size={26}
-                    color={likedIds.includes(currentProfile.id) ? colors.primary : '#FFFFFF'}
-                    fill={likedIds.includes(currentProfile.id) ? colors.primary : 'rgba(0,0,0,0.35)'}
+                    color={sentConnections[currentProfile.id] ? colors.primary : '#FFFFFF'}
+                    fill={sentConnections[currentProfile.id] ? colors.primary : 'rgba(0,0,0,0.35)'}
                   />
                 </TouchableOpacity>
 
@@ -379,6 +415,7 @@ const localStyles = StyleSheet.create({
     backgroundColor: 'rgba(0,0,0,0.35)',
     justifyContent: 'center',
     alignItems: 'center',
+    zIndex: 20,
   },
   emptyContainer: {
     alignItems: 'center',
