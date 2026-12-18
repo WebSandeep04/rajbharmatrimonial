@@ -1,5 +1,6 @@
 import React, { useEffect } from 'react';
 import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, Image } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../theme/colors';
 import { typography } from '../theme/typography';
 import TopAppBar from '../components/home/TopAppBar';
@@ -87,7 +88,7 @@ const MessagesScreen = () => {
   };
 
   return (
-    <View style={styles.safeArea}>
+    <SafeAreaView style={styles.safeArea}>
       <TopAppBar />
       <View style={styles.container}>
         <Text style={[typography.h2, styles.headerTitle]}>Messages</Text>
@@ -108,7 +109,7 @@ const MessagesScreen = () => {
           />
         )}
       </View>
-    </View>
+    </SafeAreaView>
   );
 };
 

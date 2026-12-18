@@ -6,7 +6,7 @@ export const colors = {
   surface: '#FFFFFF', // Pure White for cards
   textDark: '#1F2937', // Modern dark grey
   textLight: '#9CA3AF', // Cool gray
-  accentBeige: '#FFF5F7', // Soft pinkish white
+  accentBeige: '#FFFFFF', // Pure White
   accentRoseGold: '#F48FB1', // Soft rose
   border: '#F3F4F6', // Subtle border
   error: '#EF4444',

@@ -11,6 +11,7 @@ import {
   StyleSheet,
 } from 'react-native';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { SafeAreaView } from 'react-native-safe-area-context';
 import LinearGradient from 'react-native-linear-gradient';
 import { ChevronLeft, ChevronRight, Heart, CheckCircle2, MapPin, Briefcase, RefreshCw } from 'lucide-react-native';
 import TopAppBar from '../components/home/TopAppBar';
@@ -207,7 +208,7 @@ const HomeScreen = () => {
   const nextProfile = profiles[currentIndex + 1];
 
   return (
-    <View style={localStyles.container}>
+    <SafeAreaView style={localStyles.container}>
       <StatusBar hidden={true} />
       <TopAppBar />
 
@@ -324,7 +325,7 @@ const HomeScreen = () => {
           </>
         )}
       </View>
-    </View>
+    </SafeAreaView>
   );
 };
 

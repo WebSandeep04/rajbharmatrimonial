@@ -90,7 +90,7 @@ const MatchesScreen = () => {
   };
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <TopAppBar />
       <View style={styles.header}>
         <Text style={typography.h2}>Connections</Text>
@@ -151,7 +151,7 @@ const MatchesScreen = () => {
           </View>
         )
       )}
-    </View>
+    </SafeAreaView>
   );
 };
 

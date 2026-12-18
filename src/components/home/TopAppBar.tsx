@@ -1,8 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity, Alert } from 'react-native';
-import { Bell, Search } from 'lucide-react-native';
+import { Bell, Search, MessageCircle } from 'lucide-react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useNavigation, useFocusEffect } from '@react-navigation/native';
+import { useNavigation, useFocusEffect, useRoute } from '@react-navigation/native';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors } from '../../theme/colors';
 import { useAppSelector } from '../../store/hooks';
@@ -10,9 +10,19 @@ import { fetchUnreadCount } from '../../services/NotificationService';
 
 const TopAppBar = () => {
   const { userInfo } = useAppSelector((state) => state.auth);
+  const { rooms } = useAppSelector((state) => state.chat);
   const [unreadCount, setUnreadCount] = useState(0);
 
+  const unreadMessagesCount = rooms?.reduce((total: number, room: any) => {
+    const uid = userInfo?.id?.toString();
+    return total + (uid && room.unreadCounts?.[uid] ? room.unreadCounts[uid] : 0);
+  }, 0) || 0;
+
   const navigation = useNavigation<any>();
+  const route = useRoute();
+  const isSearchActive = route.name === 'Search';
+  const isMessagesActive = route.name === 'Messages';
+  const isNotificationsActive = route.name === 'Notifications';
   const fallbackImage = { uri: 'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png' };
 
   useFocusEffect(
@@ -92,8 +102,24 @@ const TopAppBar = () => {
       </TouchableOpacity>
 
       <View style={styles.rightSection}>
-        <TouchableOpacity style={styles.iconButton} onPress={handleNotificationPress}>
-          <Bell size={24} color={colors.textDark} />
+        <TouchableOpacity
+          style={[styles.iconButton, isSearchActive && { backgroundColor: '#FCE7F3' }]}
+          onPress={() => navigation.navigate('Search')}
+        >
+          <Search size={22} color={isSearchActive ? colors.primary : colors.textDark} />
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.iconButton, isMessagesActive && { backgroundColor: '#FCE7F3' }]}
+          onPress={() => navigation.navigate('Messages')}
+        >
+          <MessageCircle size={22} color={isMessagesActive ? colors.primary : colors.textDark} />
+          {unreadMessagesCount > 0 && <View style={styles.badgeIndicator} />}
+        </TouchableOpacity>
+        <TouchableOpacity
+          style={[styles.iconButton, isNotificationsActive && { backgroundColor: '#FCE7F3' }]}
+          onPress={handleNotificationPress}
+        >
+          <Bell size={22} color={isNotificationsActive ? colors.primary : colors.textDark} />
           {unreadCount > 0 && <View style={styles.badgeIndicator} />}
         </TouchableOpacity>
       </View>

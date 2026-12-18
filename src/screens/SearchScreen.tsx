@@ -3,7 +3,7 @@ import {
   View, Text, FlatList, Image, TouchableOpacity, 
   ActivityIndicator, Modal, ScrollView 
 } from 'react-native';
-import { SafeAreaView } from 'react-native-safe-area-context';
+import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { CheckCircle2, MapPin, Briefcase, GraduationCap, Filter, X } from 'lucide-react-native';
 import { Picker } from '@react-native-picker/picker';
 import { useNavigation } from '@react-navigation/native';
@@ -21,6 +21,7 @@ import {
 
 const SearchScreen = () => {
   const navigation = useNavigation<any>();
+  const insets = useSafeAreaInsets();
   const dispatch = useAppDispatch();
   
   const { 
@@ -123,14 +124,8 @@ const SearchScreen = () => {
   );
 
   return (
-    <View style={styles.container}>
+    <SafeAreaView style={styles.container}>
       <TopAppBar />
-      <View style={styles.header}>
-        <Text style={typography.h2}>Explore Matches</Text>
-        <TouchableOpacity style={styles.filterButtonIcon} onPress={() => setFilterModalVisible(true)}>
-          <Filter size={24} color={colors.surface} />
-        </TouchableOpacity>
-      </View>
 
       {searching || loadingMasterData ? (
         <View style={styles.centerContainer}>
@@ -242,7 +237,30 @@ const SearchScreen = () => {
           </View>
         </View>
       </Modal>
-    </View>
+
+      <TouchableOpacity
+        style={{
+          position: 'absolute',
+          bottom: insets.bottom + 20,
+          right: 20,
+          width: 48,
+          height: 48,
+          borderRadius: 24,
+          backgroundColor: colors.primary,
+          justifyContent: 'center',
+          alignItems: 'center',
+          elevation: 6,
+          shadowColor: '#000',
+          shadowOffset: { width: 0, height: 3 },
+          shadowOpacity: 0.25,
+          shadowRadius: 5,
+        }}
+        activeOpacity={0.85}
+        onPress={() => setFilterModalVisible(true)}
+      >
+        <Filter size={20} color={colors.surface} />
+      </TouchableOpacity>
+    </SafeAreaView>
   );
 };
 
