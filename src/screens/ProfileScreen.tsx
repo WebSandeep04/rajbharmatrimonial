@@ -10,7 +10,7 @@ import {
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, CommonActions } from '@react-navigation/native';
-import { Settings, Shield, Bell, HelpCircle, LogOut, ChevronRight, Plus, Trash2, Edit2 } from 'lucide-react-native';
+import { Settings, Shield, Bell, HelpCircle, LogOut, ChevronRight, Plus, Trash2, Edit2, Heart } from 'lucide-react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { colors } from '../theme/colors';
 import { styles } from '../styles/ProfileScreenStyles';
@@ -27,6 +27,7 @@ const ProfileScreen = () => {
   const navigation = useNavigation();
   const dispatch = useAppDispatch();
   const { userInfo } = useAppSelector((state) => state.auth);
+  const { requests, connections } = useAppSelector((state) => state.matches);
   const { 
     images, 
     uploadingImage, 
@@ -148,43 +149,105 @@ const ProfileScreen = () => {
           <Text style={styles.headerTitle}>Profile</Text>
         </View>
 
-        <View style={styles.profileSection}>
-          <TouchableOpacity onPress={pickProfileImage} disabled={uploadingProfileImage}>
-            <View style={{ position: 'relative' }}>
-              <Image 
-                source={userInfo?.profile_photo ? { uri: userInfo.profile_photo } : fallbackImage}
-                style={styles.avatar} 
-              />
-              <View style={styles.editAvatarBadge}>
-                {uploadingProfileImage ? <ActivityIndicator size="small" color="#FFF" /> : <Edit2 size={16} color="#FFF" />}
+        <View style={{ paddingHorizontal: 16, paddingTop: 12, paddingBottom: 16, backgroundColor: colors.surface }}>
+          {/* Top Row: Left Avatar (+ badge) & Right Stats */}
+          <View style={{ flexDirection: 'row', alignItems: 'center', gap: 20 }}>
+            <TouchableOpacity onPress={pickProfileImage} disabled={uploadingProfileImage}>
+              <View style={{ position: 'relative' }}>
+                <Image
+                  source={userInfo?.profile_photo ? { uri: userInfo.profile_photo } : fallbackImage}
+                  style={{ width: 86, height: 86, borderRadius: 43, borderWidth: 2, borderColor: colors.primary }}
+                />
+                <View style={{
+                  position: 'absolute',
+                  bottom: 0,
+                  right: 0,
+                  width: 26,
+                  height: 26,
+                  borderRadius: 13,
+                  backgroundColor: colors.primary,
+                  borderWidth: 2,
+                  borderColor: '#FFF',
+                  justifyContent: 'center',
+                  alignItems: 'center',
+                }}>
+                  {uploadingProfileImage ? <ActivityIndicator size="small" color="#FFF" /> : <Plus size={14} color="#FFF" />}
+                </View>
+              </View>
+            </TouchableOpacity>
+
+            <View style={{ flex: 1 }}>
+              <View style={{ flexDirection: 'row', alignItems: 'center', marginBottom: 10 }}>
+                <Text style={{ fontSize: 17, fontWeight: 'bold', color: colors.textDark }} numberOfLines={1}>
+                  {userInfo?.name || 'User'}
+                </Text>
+                {userInfo?.is_premium && (
+                  <View style={{
+                    marginLeft: 6,
+                    backgroundColor: '#FFD700',
+                    paddingHorizontal: 6,
+                    paddingVertical: 2,
+                    borderRadius: 6,
+                  }}>
+                    <Text style={{ color: '#000', fontSize: 10, fontWeight: 'bold' }}>PRO</Text>
+                  </View>
+                )}
+              </View>
+
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingRight: 8 }}>
+                <View style={{ alignItems: 'center' }}>
+                  <Text style={{ fontSize: 17, fontWeight: 'bold', color: colors.textDark }}>{images.length}</Text>
+                  <Text style={{ fontSize: 12, color: colors.textLight }}>photos</Text>
+                </View>
+                <TouchableOpacity style={{ alignItems: 'center' }} onPress={() => navigation.navigate('Matches' as never)}>
+                  <Text style={{ fontSize: 17, fontWeight: 'bold', color: colors.textDark }}>{connections.length}</Text>
+                  <Text style={{ fontSize: 12, color: colors.textLight }}>matches</Text>
+                </TouchableOpacity>
+                <TouchableOpacity style={{ alignItems: 'center' }} onPress={() => navigation.navigate('Matches' as never)}>
+                  <Text style={{ fontSize: 17, fontWeight: 'bold', color: colors.textDark }}>{requests.length}</Text>
+                  <Text style={{ fontSize: 12, color: colors.textLight }}>requests</Text>
+                </TouchableOpacity>
               </View>
             </View>
-          </TouchableOpacity>
-          <View style={{ flexDirection: 'row', alignItems: 'center', justifyContent: 'center' }}>
-            <Text style={styles.name}>{userInfo?.name || 'User'}</Text>
-            {userInfo?.is_premium && (
-              <View style={{
-                marginLeft: 8,
-                backgroundColor: '#FFD700',
-                paddingHorizontal: 6,
-                paddingVertical: 2,
-                borderRadius: 8,
-                borderWidth: 1,
-                borderColor: '#fff',
-                marginTop: 10
-              }}>
-                <Text style={{ color: '#000', fontSize: 10, fontWeight: 'bold' }}>PRO</Text>
-              </View>
+          </View>
+
+          {/* Bio / Email */}
+          <View style={{ marginTop: 12 }}>
+            <Text style={{ fontSize: 13, color: colors.textLight }}>{userInfo?.email || 'No Email'}</Text>
+            {!!userInfo?.bio && (
+              <Text style={{ fontSize: 13, color: colors.textDark, marginTop: 4 }} numberOfLines={2}>
+                {userInfo.bio}
+              </Text>
             )}
           </View>
-          <Text style={styles.email}>{userInfo?.email || 'No Email'}</Text>
-          
-          <TouchableOpacity 
-            style={styles.editButton}
-            onPress={() => navigation.navigate('ProfileSetup' as never, { isEditing: true } as never)}
-          >
-            <Text style={styles.editButtonText}>Edit Profile</Text>
-          </TouchableOpacity>
+
+          {/* Action Buttons Row */}
+          <View style={{ flexDirection: 'row', gap: 8, marginTop: 14 }}>
+            <TouchableOpacity
+              style={{
+                flex: 1,
+                backgroundColor: '#F3F4F6',
+                paddingVertical: 9,
+                borderRadius: 8,
+                alignItems: 'center',
+              }}
+              onPress={() => navigation.navigate('ProfileSetup' as never, { isEditing: true } as never)}
+            >
+              <Text style={{ fontSize: 14, fontWeight: '600', color: colors.textDark }}>Edit profile</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{
+                flex: 1,
+                backgroundColor: '#F3F4F6',
+                paddingVertical: 9,
+                borderRadius: 8,
+                alignItems: 'center',
+              }}
+              onPress={() => navigation.navigate('Matches' as never)}
+            >
+              <Text style={{ fontSize: 14, fontWeight: '600', color: colors.textDark }}>My matches</Text>
+            </TouchableOpacity>
+          </View>
         </View>
 
         <View style={styles.section}>

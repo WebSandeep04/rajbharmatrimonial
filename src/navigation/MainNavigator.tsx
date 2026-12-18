@@ -4,12 +4,11 @@ import { fetchConnectionsAndRequests } from '../store/slices/matchesSlice';
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 import HomeScreen from '../screens/HomeScreen';
-import MatchesScreen from '../screens/MatchesScreen';
 import SearchScreen from '../screens/SearchScreen';
 import MessagesScreen from '../screens/MessagesScreen';
 import ProfileScreen from '../screens/ProfileScreen';
 import { colors } from '../theme/colors';
-import { Home, Heart, Search, MessageCircle, User } from 'lucide-react-native';
+import { Home, Search, MessageCircle, User } from 'lucide-react-native';
 
 const Tab = createBottomTabNavigator();
 
@@ -57,15 +56,6 @@ const MainNavigator = () => {
         component={HomeScreen}
         options={{
           tabBarIcon: ({ color, size }) => <Home color={color} size={size} />
-        }}
-      />
-      <Tab.Screen
-        name="Matches"
-        component={MatchesScreen}
-        options={{
-          tabBarIcon: ({ color, size }) => <Heart color={color} size={size} />,
-          tabBarBadge: pendingRequestsCount > 0 ? pendingRequestsCount : undefined,
-          tabBarBadgeStyle: { backgroundColor: colors.primary, color: '#fff' }
         }}
       />
       <Tab.Screen

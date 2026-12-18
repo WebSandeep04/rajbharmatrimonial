@@ -17,6 +17,7 @@ import ProfileSetupScreen from './src/screens/ProfileSetupScreen';
 import UserProfileScreen from './src/screens/UserProfileScreen';
 import ProfileScreen from './src/screens/ProfileScreen';
 import MainNavigator from './src/navigation/MainNavigator';
+import MatchesScreen from './src/screens/MatchesScreen';
 import ChatScreen from './src/screens/ChatScreen';
 import PremiumScreen from './src/screens/PremiumScreen';
 
@@ -50,6 +51,7 @@ function App() {
             <Stack.Screen name="Login" component={LoginScreen} />
             <Stack.Screen name="ProfileSetup" component={ProfileSetupScreen} />
             <Stack.Screen name="Main" component={MainNavigator} />
+            <Stack.Screen name="Matches" component={MatchesScreen} />
             <Stack.Screen name="UserProfile" component={UserProfileScreen} />
             <Stack.Screen name="Profile" component={ProfileScreen} />
             <Stack.Screen name="Chat" component={ChatScreen} />
