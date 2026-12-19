@@ -12,10 +12,13 @@ class MatchController extends Controller
     {
         $currentUser = $request->user();
 
-        // Fetch users except current user, and exclude those who already have a connection
+        // Fetch users except current user, and exclude those who already have a connection or are blocked
         $matches = User::with(['city', 'profession', 'highest_education'])
             ->where('id', '!=', $currentUser->id)
             ->where('is_active', true)
+            ->whereNotIn('id', function($query) use ($currentUser) {
+                $query->select('blocked_user_id')->from('user_blocks')->where('blocker_id', $currentUser->id);
+            })
             ->whereNotIn('id', function($query) use ($currentUser) {
                 $query->select('receiver_id')->from('connections')->where('sender_id', $currentUser->id)
                       ->union(
@@ -48,7 +51,10 @@ class MatchController extends Controller
 
         $query = User::with(['city', 'profession', 'highest_education'])
             ->where('id', '!=', $currentUser->id)
-            ->where('is_active', true);
+            ->where('is_active', true)
+            ->whereNotIn('id', function($q) use ($currentUser) {
+                $q->select('blocked_user_id')->from('user_blocks')->where('blocker_id', $currentUser->id);
+            });
 
         // Apply filters
         $query->when($request->religion_id, function ($q, $v) { $q->where('religion_id', $v); })
@@ -163,5 +169,63 @@ class MatchController extends Controller
         }
 
         return response()->json(['message' => 'Chat notification sent']);
+    }
+
+    public function reportUser(Request $request, $id)
+    {
+        $request->validate([
+            'reason' => 'nullable|string|max:255',
+        ]);
+
+        \Illuminate\Support\Facades\DB::table('user_reports')->insert([
+            'reporter_id' => $request->user()->id,
+            'reported_user_id' => $id,
+            'reason' => $request->reason ?? 'Inappropriate behavior',
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return response()->json(['message' => 'User reported successfully']);
+    }
+
+    public function blockUser(Request $request, $id)
+    {
+        \Illuminate\Support\Facades\DB::table('user_blocks')->insertOrIgnore([
+            'blocker_id' => $request->user()->id,
+            'blocked_user_id' => $id,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return response()->json(['message' => 'User blocked successfully']);
+    }
+
+    public function getBlockedUsers(Request $request)
+    {
+        $blockedIds = \Illuminate\Support\Facades\DB::table('user_blocks')
+            ->where('blocker_id', $request->user()->id)
+            ->pluck('blocked_user_id');
+
+        $users = User::whereIn('id', $blockedIds)
+            ->get(['id', 'name', 'profile_photo'])
+            ->map(function ($u) {
+                return [
+                    'id' => $u->id,
+                    'name' => $u->name,
+                    'image' => $u->profile_photo ?: 'https://cdn.pixabay.com/photo/2015/10/05/22/37/blank-profile-picture-973460_1280.png',
+                ];
+            });
+
+        return response()->json($users);
+    }
+
+    public function unblockUser(Request $request, $id)
+    {
+        \Illuminate\Support\Facades\DB::table('user_blocks')
+            ->where('blocker_id', $request->user()->id)
+            ->where('blocked_user_id', $id)
+            ->delete();
+
+        return response()->json(['message' => 'User unblocked successfully']);
     }
 }

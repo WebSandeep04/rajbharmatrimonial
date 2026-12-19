@@ -20,6 +20,7 @@ import HomeScreen from './src/screens/HomeScreen';
 import SearchScreen from './src/screens/SearchScreen';
 import MessagesScreen from './src/screens/MessagesScreen';
 import MatchesScreen from './src/screens/MatchesScreen';
+import BlockedUsersScreen from './src/screens/BlockedUsersScreen';
 import ChatScreen from './src/screens/ChatScreen';
 import PremiumScreen from './src/screens/PremiumScreen';
 
@@ -56,6 +57,7 @@ function App() {
             <Stack.Screen name="Search" component={SearchScreen} />
             <Stack.Screen name="Messages" component={MessagesScreen} />
             <Stack.Screen name="Matches" component={MatchesScreen} />
+            <Stack.Screen name="BlockedUsers" component={BlockedUsersScreen} />
             <Stack.Screen name="UserProfile" component={UserProfileScreen} />
             <Stack.Screen name="Profile" component={ProfileScreen} />
             <Stack.Screen name="Chat" component={ChatScreen} />

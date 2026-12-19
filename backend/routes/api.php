@@ -23,6 +23,11 @@ Route::get('/user', function (Request $request) {
 
 Route::middleware('auth:sanctum')->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
+    Route::delete('/user/delete-account', [AuthController::class, 'deleteAccount']);
+    Route::post('/users/{id}/report', [\App\Http\Controllers\Api\MatchController::class, 'reportUser']);
+    Route::post('/users/{id}/block', [\App\Http\Controllers\Api\MatchController::class, 'blockUser']);
+    Route::get('/users/blocked', [\App\Http\Controllers\Api\MatchController::class, 'getBlockedUsers']);
+    Route::delete('/users/{id}/unblock', [\App\Http\Controllers\Api\MatchController::class, 'unblockUser']);
     Route::get('/profile', [AuthController::class, 'profile']);
     Route::put('/profile', [AuthController::class, 'updateProfile']);
     Route::post('/user/set-password', [AuthController::class, 'setPassword']);

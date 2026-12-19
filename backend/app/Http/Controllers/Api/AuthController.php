@@ -68,10 +68,12 @@ class AuthController extends Controller
 
             // Create Sanctum Token
             $token = $user->createToken('auth_token')->plainTextToken;
+            $firebaseToken = $auth->createCustomToken((string) $user->id)->toString();
 
             return response()->json([
                 'user' => $user,
                 'token' => $token,
+                'firebase_token' => $firebaseToken,
             ], 200);
 
         } catch (\Exception $e) {
@@ -96,6 +98,15 @@ class AuthController extends Controller
     {
         $request->user()->currentAccessToken()->delete();
         return response()->json(['message' => 'Logged out successfully']);
+    }
+
+    public function deleteAccount(Request $request)
+    {
+        $user = $request->user();
+        $user->tokens()->delete();
+        $user->delete();
+
+        return response()->json(['message' => 'Account deleted successfully']);
     }
 
     public function profile(Request $request)

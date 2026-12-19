@@ -175,11 +175,25 @@ const LoginScreen = () => {
             <View style={styles.footer}>
               <Text style={styles.footerText}>By continuing, you agree to our </Text>
               <View style={styles.linksRow}>
-                <TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() =>
+                    Alert.alert(
+                      'Terms & Conditions',
+                      'You must be at least 18 years old to use Rajbhar Matrimonial. You agree to provide accurate profile information and treat other members with respect. Harassment, spam, or inappropriate content may result in account suspension.'
+                    )
+                  }
+                >
                   <Text style={styles.linkText}>Terms & Conditions</Text>
                 </TouchableOpacity>
                 <Text style={styles.footerText}> and </Text>
-                <TouchableOpacity>
+                <TouchableOpacity
+                  onPress={() =>
+                    Alert.alert(
+                      'Privacy Policy',
+                      'We collect your name, email, profile details, photos, and chat messages solely to provide matrimonial matching and messaging services. All data is encrypted in transit, and you can delete your account anytime from Profile → Delete Account.'
+                    )
+                  }
+                >
                   <Text style={styles.linkText}>Privacy Policy</Text>
                 </TouchableOpacity>
               </View>

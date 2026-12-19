@@ -103,6 +103,7 @@ export const subscribeToMessages = (roomId: string, callback: (messages: any[], 
     .doc(roomId)
     .collection('messages')
     .orderBy('createdAt', 'desc')
+    .limit(50)
     .onSnapshot(
       (querySnapshot) => {
         if (!querySnapshot) {

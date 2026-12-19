@@ -67,25 +67,27 @@ const HomeScreen = () => {
   profilesLengthRef.current = profiles.length;
   profilesRef.current = profiles;
 
-  const fetchMatches = useCallback(async () => {
-    setLoading(true);
+  const fetchMatches = useCallback(async (showLoader = true) => {
+    if (showLoader) setLoading(true);
     try {
       const response = await api.get('/matches');
-      setProfiles(Array.isArray(response.data) ? response.data : []);
-      setCurrentIndex(0);
+      const list = Array.isArray(response.data) ? response.data : [];
+      setProfiles(list);
+      setCurrentIndex((prev) => (prev >= list.length ? 0 : prev));
     } catch (err) {
       console.error('Failed to fetch matches', err);
     } finally {
-      setLoading(false);
+      if (showLoader) setLoading(false);
     }
   }, []);
 
   useEffect(() => {
-    fetchMatches();
+    fetchMatches(true);
   }, [fetchMatches]);
 
   useFocusEffect(
     useCallback(() => {
+      fetchMatches(false);
       api.get('/connections/pending')
         .then((res) => {
           const sent = res.data?.sent || [];

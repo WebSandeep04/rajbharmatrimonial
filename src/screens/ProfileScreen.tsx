@@ -16,6 +16,7 @@ import { colors } from '../theme/colors';
 import { styles } from '../styles/ProfileScreenStyles';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { logoutUser } from '../store/slices/authSlice';
+import api from '../services/api';
 import { 
   fetchMyImages, 
   uploadMyImage, 
@@ -282,13 +283,22 @@ const ProfileScreen = () => {
         <View style={styles.section}>
           <Text style={styles.sectionTitle}>Account Settings</Text>
           <View style={styles.card}>
-            {renderOption(<Settings size={22} color={colors.primary} />, 'Preferences')}
+            {renderOption(<Shield size={22} color={colors.primary} />, 'Blocked Accounts', colors.textDark, () => navigation.navigate('BlockedUsers' as never))}
             <View style={styles.divider} />
             {renderOption(<Shield size={22} color={colors.primary} />, 'Set / Change Password', colors.textDark, () => navigation.navigate('ChangePassword' as never))}
             <View style={styles.divider} />
             {renderOption(<Bell size={22} color={colors.primary} />, 'Notifications')}
             <View style={styles.divider} />
-            {renderOption(<Shield size={22} color={colors.primary} />, 'Privacy & Security')}
+            {renderOption(<Shield size={22} color={colors.primary} />, 'Privacy & Security', colors.textDark, () => {
+              Alert.alert(
+                'Privacy & Security',
+                'Your account is protected with encrypted HTTPS connections and Firebase/Sanctum authentication. You can manage blocked users or delete your account anytime.',
+                [
+                  { text: 'Blocked Accounts', onPress: () => navigation.navigate('BlockedUsers' as never) },
+                  { text: 'OK', style: 'cancel' },
+                ]
+              );
+            })}
           </View>
         </View>
 
@@ -313,6 +323,34 @@ const ProfileScreen = () => {
                 <Text style={styles.logoutText}>Log Out</Text>
               </>
             )}
+          </TouchableOpacity>
+          <TouchableOpacity
+            style={[styles.logoutButton, { marginTop: 12, borderColor: '#FCA5A5' }]}
+            onPress={() => {
+              Alert.alert(
+                'Delete Account',
+                'Are you sure you want to permanently delete your account? This action cannot be undone.',
+                [
+                  { text: 'Cancel', style: 'cancel' },
+                  {
+                    text: 'Delete',
+                    style: 'destructive',
+                    onPress: async () => {
+                      try {
+                        await api.delete('/user/delete-account');
+                        await dispatch(logoutUser());
+                        navigation.dispatch(CommonActions.reset({ index: 0, routes: [{ name: 'Login' }] }));
+                      } catch (e) {
+                        Alert.alert('Error', 'Failed to delete account. Please try again.');
+                      }
+                    },
+                  },
+                ]
+              );
+            }}
+          >
+            <Trash2 size={20} color={colors.error} style={{ marginRight: 8 }} />
+            <Text style={styles.logoutText}>Delete Account</Text>
           </TouchableOpacity>
           <Text style={styles.versionText}>App Version 1.0.0</Text>
         </View>

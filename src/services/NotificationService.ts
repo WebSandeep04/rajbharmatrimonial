@@ -87,8 +87,8 @@ export class NotificationService {
     if (remoteMessage?.data?.type === 'chat') {
       const userId = remoteMessage.data.userId;
       if (userId) {
-        // Navigate to ChatScreen
-        RootNavigation.navigate('ChatScreen', { userId: Number(userId) });
+        // Navigate to Chat
+        RootNavigation.navigate('Chat', { userId: Number(userId) });
       }
     } else if (remoteMessage?.data?.type === 'match') {
       // Navigate to Matches tab or User Profile

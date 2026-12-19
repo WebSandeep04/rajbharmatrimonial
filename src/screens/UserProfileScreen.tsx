@@ -6,6 +6,7 @@ import { ChevronLeft, MapPin, Briefcase, GraduationCap, CheckCircle2, X } from '
 import { colors } from '../theme/colors';
 import { styles } from '../styles/UserProfileScreenStyles';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
+import api from '../services/api';
 import { fetchUserProfile, handleConnectAction, resetUserProfile } from '../store/slices/userProfileSlice';
 import CustomAlert from '../components/common/CustomAlert';
 
@@ -192,6 +193,52 @@ const UserProfileScreen = () => {
             <Text style={styles.connectButtonText}>Send Message</Text>
           </TouchableOpacity>
         )}
+        <View style={{ flexDirection: 'row', justifyContent: 'center', gap: 24, marginTop: 10 }}>
+          <TouchableOpacity
+            onPress={() => {
+              Alert.alert('Report User', 'Report this user for inappropriate behavior?', [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                  text: 'Report',
+                  style: 'destructive',
+                  onPress: async () => {
+                    try {
+                      await api.post(`/users/${userId}/report`, { reason: 'Inappropriate behavior' });
+                      Alert.alert('Reported', 'Thank you. We will review this profile.');
+                    } catch (e) {
+                      Alert.alert('Error', 'Could not submit report.');
+                    }
+                  },
+                },
+              ]);
+            }}
+          >
+            <Text style={{ color: colors.textLight, fontSize: 13, fontWeight: '600' }}>Report User</Text>
+          </TouchableOpacity>
+          <TouchableOpacity
+            onPress={() => {
+              Alert.alert('Block User', 'Block this user? They will no longer appear in your matches.', [
+                { text: 'Cancel', style: 'cancel' },
+                {
+                  text: 'Block',
+                  style: 'destructive',
+                  onPress: async () => {
+                    try {
+                      await api.post(`/users/${userId}/block`);
+                      Alert.alert('Blocked', 'User has been blocked.', [
+                        { text: 'OK', onPress: () => navigation.goBack() },
+                      ]);
+                    } catch (e) {
+                      Alert.alert('Error', 'Could not block user.');
+                    }
+                  },
+                },
+              ]);
+            }}
+          >
+            <Text style={{ color: colors.error, fontSize: 13, fontWeight: '600' }}>Block User</Text>
+          </TouchableOpacity>
+        </View>
       </View>
 
       <Modal visible={!!selectedImage} transparent={true} animationType="fade" onRequestClose={() => setSelectedImage(null)}>

@@ -44,7 +44,7 @@ export const styles = StyleSheet.create({
   chatName: {
     fontSize: 16,
     fontWeight: 'bold',
-    color: colors.text,
+    color: colors.textDark,
     marginBottom: 4,
   },
   lastMessage: {
@@ -64,7 +64,7 @@ export const styles = StyleSheet.create({
   emptyText: {
     fontSize: 18,
     fontWeight: 'bold',
-    color: colors.text,
+    color: colors.textDark,
     marginBottom: 10,
   },
   emptySubtext: {
