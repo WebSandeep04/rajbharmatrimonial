@@ -44,7 +44,7 @@ const TopAppBar = () => {
   const handleNotificationPress = async () => {
     try {
       const pref = await AsyncStorage.getItem('notificationsEnabled');
-      
+
       if (pref === 'false') {
         // Notifications were explicitly turned off in Profile
         Alert.alert(
@@ -52,8 +52,8 @@ const TopAppBar = () => {
           'You have disabled push notifications. Would you like to turn them on to receive updates?',
           [
             { text: 'Cancel', style: 'cancel' },
-            { 
-              text: 'Turn On', 
+            {
+              text: 'Turn On',
               onPress: async () => {
                 await AsyncStorage.setItem('notificationsEnabled', 'true');
                 const { NotificationService } = require('../../services/NotificationService');
@@ -80,8 +80,8 @@ const TopAppBar = () => {
       colors={[colors.accentBeige, colors.surface]}
       style={styles.container}
     >
-      <TouchableOpacity 
-        style={styles.profileSection} 
+      <TouchableOpacity
+        style={styles.profileSection}
         onPress={() => navigation.navigate('Profile')}
       >
         <View style={{ position: 'relative' }}>
@@ -96,7 +96,7 @@ const TopAppBar = () => {
           )}
         </View>
         <View style={styles.textContainer}>
-          <Text style={styles.greeting}>Good Morning 👋</Text>
+          <Text style={styles.greeting}>Good Morning</Text>
           <Text style={styles.name}>{userInfo?.name?.split(' ')[0] || 'User'}</Text>
         </View>
       </TouchableOpacity>
@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
   },
   greeting: {
     fontSize: 14,
-    color: colors.textLight,
+    color: colors.textDark,
     marginBottom: 2,
   },
   name: {

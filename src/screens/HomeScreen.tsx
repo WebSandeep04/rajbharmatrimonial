@@ -278,8 +278,8 @@ const HomeScreen = () => {
                 >
                   <Heart
                     size={26}
-                    color={sentConnections[currentProfile.id] ? colors.primary : '#FFFFFF'}
-                    fill={sentConnections[currentProfile.id] ? colors.primary : 'rgba(0,0,0,0.35)'}
+                    color={sentConnections[currentProfile.id] ? '#E91E63' : '#FFFFFF'}
+                    fill={sentConnections[currentProfile.id] ? '#E91E63' : 'rgba(0,0,0,0.35)'}
                   />
                 </TouchableOpacity>
 

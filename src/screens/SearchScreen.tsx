@@ -8,6 +8,7 @@ import { CheckCircle2, MapPin, Briefcase, GraduationCap, Filter, X } from 'lucid
 import { Picker } from '@react-native-picker/picker';
 import { useNavigation } from '@react-navigation/native';
 import { colors } from '../theme/colors';
+import { GridSkeleton } from '../components/common/SkeletonLoader';
 import { typography } from '../theme/typography';
 import { styles } from '../styles/SearchScreenStyles';
 import TopAppBar from '../components/home/TopAppBar';
@@ -114,10 +115,10 @@ const SearchScreen = () => {
         </View>
 
         <TouchableOpacity 
-          style={styles.viewButton}
+          style={[styles.viewButton, { backgroundColor: '#FFFFFF', borderWidth: 1, borderColor: '#E5E7EB' }]}
           onPress={() => navigation.navigate('UserProfile', { userId: item.id })}
         >
-          <Text style={styles.viewButtonText}>View Full Profile</Text>
+          <Text style={[styles.viewButtonText, { color: colors.textDark }]}>View Full Profile</Text>
         </TouchableOpacity>
       </View>
     </View>
@@ -128,10 +129,7 @@ const SearchScreen = () => {
       <TopAppBar />
 
       {searching || loadingMasterData ? (
-        <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color={colors.primary} />
-          <Text style={{ marginTop: 12, color: colors.textLight, fontSize: 16 }}>Finding your perfect match...</Text>
-        </View>
+        <GridSkeleton />
       ) : profiles.length === 0 ? (
         <View style={styles.centerContainer}>
           <Text style={typography.h2}>No matches found</Text>
@@ -246,7 +244,9 @@ const SearchScreen = () => {
           width: 48,
           height: 48,
           borderRadius: 24,
-          backgroundColor: colors.primary,
+          backgroundColor: '#FFFFFF',
+          borderWidth: 1,
+          borderColor: '#E5E7EB',
           justifyContent: 'center',
           alignItems: 'center',
           elevation: 6,
@@ -258,7 +258,7 @@ const SearchScreen = () => {
         activeOpacity={0.85}
         onPress={() => setFilterModalVisible(true)}
       >
-        <Filter size={20} color={colors.surface} />
+        <Filter size={20} color={colors.textDark} />
       </TouchableOpacity>
     </SafeAreaView>
   );

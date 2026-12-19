@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, useFocusEffect } from '@react-navigation/native';
 import { MapPin, Briefcase } from 'lucide-react-native';
 import { colors } from '../theme/colors';
+import { ListSkeleton } from '../components/common/SkeletonLoader';
 import { typography } from '../theme/typography';
 import { styles } from '../styles/MatchesScreenStyles';
 import TopAppBar from '../components/home/TopAppBar';
@@ -116,9 +117,7 @@ const MatchesScreen = () => {
       </View>
 
       {loadingConnections ? (
-        <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color={colors.primary} />
-        </View>
+        <ListSkeleton />
       ) : activeTab === 'connections' ? (
         connections.length > 0 ? (
           <FlatList

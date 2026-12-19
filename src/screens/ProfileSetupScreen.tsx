@@ -15,6 +15,7 @@ import { Picker } from '@react-native-picker/picker';
 import { useNavigation, useRoute, CommonActions } from '@react-navigation/native';
 import { typography } from '../theme/typography';
 import { colors } from '../theme/colors';
+import { FormSkeleton } from '../components/common/SkeletonLoader';
 import { styles } from '../styles/ProfileSetupScreenStyles';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { fetchMasterDataAndProfile, saveProfileData } from '../store/slices/profileSetupSlice';
@@ -225,9 +226,8 @@ const ProfileSetupScreen = () => {
 
   if (loadingMasterData) {
     return (
-      <SafeAreaView style={styles.centerContainer}>
-        <ActivityIndicator size="large" color={colors.primary} />
-        <Text style={{ marginTop: 10 }}>Loading setup details...</Text>
+      <SafeAreaView style={{ flex: 1, backgroundColor: '#FFFFFF' }}>
+        <FormSkeleton />
       </SafeAreaView>
     );
   }

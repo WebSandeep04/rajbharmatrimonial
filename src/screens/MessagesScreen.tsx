@@ -2,6 +2,7 @@ import React, { useEffect } from 'react';
 import { View, Text, FlatList, TouchableOpacity, ActivityIndicator, Image } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { colors } from '../theme/colors';
+import { ListSkeleton } from '../components/common/SkeletonLoader';
 import { typography } from '../theme/typography';
 import TopAppBar from '../components/home/TopAppBar';
 import { subscribeToInbox, ChatRoom } from '../services/firebaseChat';
@@ -94,7 +95,7 @@ const MessagesScreen = () => {
         <Text style={[typography.h2, styles.headerTitle]}>Messages</Text>
         
         {loading ? (
-          <ActivityIndicator size="large" color={colors.primary} style={{ marginTop: 20 }} />
+          <ListSkeleton />
         ) : rooms.length === 0 ? (
           <View style={styles.emptyContainer}>
             <Text style={styles.emptyText}>No messages yet.</Text>

@@ -4,6 +4,8 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation } from '@react-navigation/native';
 import { ChevronLeft, BellOff, CheckCircle } from 'lucide-react-native';
 import { colors } from '../theme/colors';
+import { ListSkeleton } from '../components/common/SkeletonLoader';
+import TopAppBar from '../components/home/TopAppBar';
 import { fetchNotifications, markNotificationAsRead, markAllNotificationsAsRead } from '../services/NotificationService';
 import dayjs from 'dayjs';
 import relativeTime from 'dayjs/plugin/relativeTime';
@@ -64,15 +66,15 @@ const NotificationsScreen = () => {
   };
 
   const renderHeader = () => (
-    <View style={styles.header}>
-      <TouchableOpacity onPress={() => navigation.goBack()} style={styles.backButton}>
-        <ChevronLeft size={24} color={colors.textDark} />
-      </TouchableOpacity>
-      <Text style={styles.headerTitle}>Notifications</Text>
-      <TouchableOpacity onPress={handleMarkAllAsRead} style={styles.markAllButton}>
-        <CheckCircle size={20} color={colors.primary} />
-      </TouchableOpacity>
-    </View>
+    <>
+      <TopAppBar />
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>Notifications</Text>
+        <TouchableOpacity onPress={handleMarkAllAsRead} style={styles.markAllButton}>
+          <CheckCircle size={20} color={colors.primary} />
+        </TouchableOpacity>
+      </View>
+    </>
   );
 
   const renderItem = ({ item }: { item: any }) => {
@@ -99,9 +101,7 @@ const NotificationsScreen = () => {
       {renderHeader()}
       
       {loading && !refreshing ? (
-        <View style={styles.centerContainer}>
-          <ActivityIndicator size="large" color={colors.primary} />
-        </View>
+        <ListSkeleton count={6} />
       ) : notifications.length === 0 ? (
         <View style={styles.emptyContainer}>
           <BellOff size={60} color={colors.textLight} style={{ marginBottom: 16 }} />

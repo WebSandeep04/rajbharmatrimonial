@@ -3,6 +3,7 @@ import { View, ActivityIndicator, Text, TouchableOpacity, Image, KeyboardAvoidin
 import { GiftedChat, IMessage, Bubble, InputToolbar } from 'react-native-gifted-chat';
 import { SafeAreaView, useSafeAreaInsets } from 'react-native-safe-area-context';
 import { colors } from '../theme/colors';
+import { ChatSkeleton } from '../components/common/SkeletonLoader';
 import { subscribeToMessages, markRoomAsRead, ChatUser } from '../services/firebaseChat';
 import { useRoute, useNavigation } from '@react-navigation/native';
 import { ChevronLeft, Send as SendIcon } from 'lucide-react-native';
@@ -125,9 +126,7 @@ const ChatScreen = () => {
           </Text>
         </View>
       ) : loading || initializingRoom || !currentUser ? (
-        <View style={styles.loadingContainer}>
-          <ActivityIndicator size="large" color={colors.primary} />
-        </View>
+        <ChatSkeleton />
       ) : (
         <KeyboardAvoidingView 
           style={{ flex: 1 }} 
