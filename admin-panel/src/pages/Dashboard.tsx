@@ -59,10 +59,13 @@ const Dashboard: React.FC = () => {
             <Bell size={20} />
             Broadcast Notification
           </Link>
-          <a href="#" className="nav-link">
+          <Link
+            to="/dashboard/app-settings"
+            className={`nav-link ${location.pathname === '/dashboard/app-settings' ? 'active' : ''}`}
+          >
             <Settings size={20} />
-            Settings
-          </a>
+            App Settings
+          </Link>
         </nav>
       </aside>
 

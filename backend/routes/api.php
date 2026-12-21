@@ -12,8 +12,9 @@ use App\Http\Controllers\Api\Admin\UserController as AdminUserController;
 |--------------------------------------------------------------------------
 */
 
-Route::post('/auth/google-login', [AuthController::class, 'googleLogin']);
-Route::post('/auth/login', [AuthController::class, 'login']);
+Route::get('/app-config', [\App\Http\Controllers\Api\AppConfigController::class, 'index']);
+Route::post('/auth/google-login', [AuthController::class, 'googleLogin'])->middleware(\App\Http\Middleware\CheckMaintenanceMode::class);
+Route::post('/auth/login', [AuthController::class, 'login'])->middleware(\App\Http\Middleware\CheckMaintenanceMode::class);
 Route::post('/auth/forgot-password', [AuthController::class, 'forgotPassword']);
 Route::post('/auth/reset-password', [AuthController::class, 'resetPassword']);
 
@@ -21,7 +22,7 @@ Route::get('/user', function (Request $request) {
     return $request->user();
 })->middleware('auth:sanctum');
 
-Route::middleware('auth:sanctum')->group(function () {
+Route::middleware(['auth:sanctum', \App\Http\Middleware\CheckMaintenanceMode::class])->group(function () {
     Route::post('/logout', [AuthController::class, 'logout']);
     Route::delete('/user/delete-account', [AuthController::class, 'deleteAccount']);
     Route::post('/users/{id}/report', [\App\Http\Controllers\Api\MatchController::class, 'reportUser']);
@@ -105,5 +106,9 @@ Route::prefix('admin')->group(function () {
 
         // Notifications
         Route::post('/notifications/broadcast', [\App\Http\Controllers\Api\Admin\NotificationController::class, 'broadcast']);
+        Route::get('/app-settings', [\App\Http\Controllers\Api\AppConfigController::class, 'adminIndex']);
+        Route::put('/app-settings', [\App\Http\Controllers\Api\AppConfigController::class, 'update']);
+        Route::post('/force-logout-all', [\App\Http\Controllers\Api\AppConfigController::class, 'forceLogoutAll']);
+        Route::post('/users/{id}/force-logout', [\App\Http\Controllers\Api\AppConfigController::class, 'forceLogoutUser']);
     });
 });

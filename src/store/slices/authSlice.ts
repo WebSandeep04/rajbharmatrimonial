@@ -27,7 +27,7 @@ const initialState: AuthState = {
   token: null,
   userInfo: null,
   isAuthenticated: false,
-  loading: true, // Initial loading state while checking AsyncStorage
+  loading: false,
   error: null,
 };
 
