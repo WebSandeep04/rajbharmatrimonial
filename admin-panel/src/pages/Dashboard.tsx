@@ -1,7 +1,7 @@
 import React, { useEffect } from 'react';
 import { useNavigate, Link, Outlet, useLocation } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
-import { LayoutDashboard, Users, Settings, LogOut, Activity, Bell, Database } from 'lucide-react';
+import { LayoutDashboard, Users, Settings, LogOut, Activity, Bell, Database, ShieldCheck } from 'lucide-react';
 import api from '../services/api';
 import { logout } from '../store/slices/authSlice';
 import type { RootState } from '../store';
@@ -50,6 +50,10 @@ const Dashboard: React.FC = () => {
           <Link to="/dashboard/users" className={`nav-link ${isUsers ? 'active' : ''}`}>
             <Users size={20} />
             User Management
+          </Link>
+          <Link to="/dashboard/verifications" className={`nav-link ${location.pathname.includes('/dashboard/verifications') ? 'active' : ''}`}>
+            <ShieldCheck size={20} />
+            Verifications
           </Link>
           <Link to="/dashboard/masters" className={`nav-link ${isMasters ? 'active' : ''}`}>
             <Database size={20} />

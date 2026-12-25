@@ -25,7 +25,7 @@ const ForgotPasswordScreen = () => {
       
       if (forgotPassword.fulfilled.match(resultAction)) {
         Alert.alert('Success', 'OTP sent to your email.', [
-          { text: 'OK', onPress: () => navigation.navigate('ResetPassword' as never, { email } as never) }
+          { text: 'OK', onPress: () => (navigation as any).navigate('ResetPassword', { email }) }
         ]);
       } else {
         Alert.alert('Error', resultAction.payload as string || 'Failed to send OTP');

@@ -45,6 +45,9 @@ Route::middleware(['auth:sanctum', \App\Http\Middleware\CheckMaintenanceMode::cl
     Route::get('/connections', [\App\Http\Controllers\Api\ConnectionController::class, 'getConnections']);
     Route::get('/connections/status/{userId}', [\App\Http\Controllers\Api\ConnectionController::class, 'getConnectionStatus']);
 
+    // Profile Verification
+    Route::post('/profile/verify-request', [\App\Http\Controllers\Api\VerificationController::class, 'submitRequest']);
+
     // User Images
     Route::get('/user/images', [\App\Http\Controllers\Api\UserImageController::class, 'index']);
     Route::post('/user/images', [\App\Http\Controllers\Api\UserImageController::class, 'store']);
@@ -84,6 +87,10 @@ Route::prefix('admin')->group(function () {
         // User Management
         Route::apiResource('users', AdminUserController::class)->except(['destroy', 'show']);
         Route::patch('users/{id}/status', [AdminUserController::class, 'toggleStatus']);
+
+        // Profile Verification Requests
+        Route::get('verification-requests', [\App\Http\Controllers\Api\Admin\VerificationRequestController::class, 'index']);
+        Route::patch('verification-requests/{id}', [\App\Http\Controllers\Api\Admin\VerificationRequestController::class, 'update']);
         
         // Master Data Management
         Route::apiResource('religion-masters', \App\Http\Controllers\Api\Admin\ReligionMasterController::class)->except(['show']);

@@ -27,21 +27,22 @@ const MessagesScreen = () => {
     dispatch(setChatLoading(true));
 
     const unsubscribe = subscribeToInbox(currentUserId, (newRooms) => {
-      dispatch(setRooms(newRooms));
+      dispatch(setRooms(newRooms as any));
     });
 
     return () => unsubscribe();
   }, [currentUserId, dispatch]);
 
-  const renderItem = ({ item }: { item: ChatRoom }) => {
+  const connections = useAppSelector((state) => state.matches.connections);
+
+  const renderItem = ({ item }: { item: any }) => {
     // Find the other participant's details
-    const otherParticipantId = item.participants.find(id => id.toString() !== currentUserId);
+    const otherParticipantId = item.participants.find((id: any) => id.toString() !== currentUserId);
     const otherParticipant = otherParticipantId && item.participantDetails 
       ? item.participantDetails[otherParticipantId] 
       : { _id: 'unknown', name: 'Unknown User' };
 
     // Use the latest profile photo from connections if available, otherwise fallback to firebase
-    const { connections } = require('../store').store.getState().matches;
     const connectionUser = connections.find((c: any) => c.id.toString() === otherParticipantId);
     const freshestAvatar = connectionUser?.profile_photo || otherParticipant.avatar;
 

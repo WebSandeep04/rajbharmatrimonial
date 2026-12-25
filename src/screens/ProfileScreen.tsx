@@ -6,16 +6,18 @@ import {
   Image, 
   ScrollView,
   Alert,
-  ActivityIndicator
+  ActivityIndicator,
+  Modal,
+  TextInput
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 import { useNavigation, CommonActions } from '@react-navigation/native';
-import { Settings, Shield, Bell, HelpCircle, LogOut, ChevronRight, Plus, Trash2, Edit2, Heart } from 'lucide-react-native';
+import { Settings, Shield, Bell, HelpCircle, LogOut, ChevronRight, Plus, Trash2, Edit2, Heart, BadgeCheck } from 'lucide-react-native';
 import { launchImageLibrary } from 'react-native-image-picker';
 import { colors } from '../theme/colors';
 import { styles } from '../styles/ProfileScreenStyles';
 import { useAppDispatch, useAppSelector } from '../store/hooks';
-import { logoutUser } from '../store/slices/authSlice';
+import { logoutUser, updateUserInfo } from '../store/slices/authSlice';
 import api from '../services/api';
 import { 
   fetchMyImages, 
@@ -37,9 +39,35 @@ const ProfileScreen = () => {
   
   const [isLoggingOut, setIsLoggingOut] = useState(false);
 
+  const [verifyModalVisible, setVerifyModalVisible] = useState(false);
+  const [aadhaarInput, setAadhaarInput] = useState('');
+  const [submittingAadhaar, setSubmittingAadhaar] = useState(false);
+
   useEffect(() => {
     dispatch(fetchMyImages());
   }, [dispatch]);
+
+  const handleSubmitAadhaar = async () => {
+    const cleaned = aadhaarInput.trim();
+    if (!/^\d{12}$/.test(cleaned)) {
+      Alert.alert('Invalid Aadhaar', 'Please enter a valid 12-digit Aadhaar number.');
+      return;
+    }
+    setSubmittingAadhaar(true);
+    try {
+      const res = await api.post('/profile/verify-request', { aadhaar_number: cleaned });
+      if (res.data?.user) {
+        dispatch(updateUserInfo(res.data.user));
+      }
+      setVerifyModalVisible(false);
+      setAadhaarInput('');
+      Alert.alert('Submitted', 'Your Aadhaar verification request has been submitted for admin review.');
+    } catch (error: any) {
+      Alert.alert('Error', error?.response?.data?.message || 'Failed to submit verification request.');
+    } finally {
+      setSubmittingAadhaar(false);
+    }
+  };
 
   const pickImage = async () => {
     if (images.length >= 5) {
@@ -193,6 +221,9 @@ const ProfileScreen = () => {
                     <Text style={{ color: '#000', fontSize: 10, fontWeight: 'bold' }}>PRO</Text>
                   </View>
                 )}
+                {!!userInfo?.is_verified && (
+                  <BadgeCheck size={18} color="#2563EB" />
+                )}
               </View>
 
               <View style={{ flexDirection: 'row', justifyContent: 'space-between', paddingRight: 8 }}>
@@ -232,9 +263,28 @@ const ProfileScreen = () => {
                 borderRadius: 8,
                 alignItems: 'center',
               }}
-              onPress={() => navigation.navigate('ProfileSetup' as never, { isEditing: true } as never)}
+              onPress={() => (navigation as any).navigate('ProfileSetup', { isEditing: true })}
             >
               <Text style={{ fontSize: 14, fontWeight: '600', color: colors.textDark }}>Edit profile</Text>
+            </TouchableOpacity>
+            <TouchableOpacity
+              style={{
+                flex: 1,
+                backgroundColor: userInfo?.is_verified ? '#DCFCE7' : userInfo?.verification_status === 'pending' ? '#FEF3C7' : '#EFF6FF',
+                paddingVertical: 9,
+                borderRadius: 8,
+                alignItems: 'center',
+              }}
+              disabled={userInfo?.is_verified || userInfo?.verification_status === 'pending'}
+              onPress={() => setVerifyModalVisible(true)}
+            >
+              <Text style={{
+                fontSize: 14,
+                fontWeight: '600',
+                color: userInfo?.is_verified ? '#166534' : userInfo?.verification_status === 'pending' ? '#92400E' : '#1D4ED8',
+              }}>
+                {userInfo?.is_verified ? 'Verified' : userInfo?.verification_status === 'pending' ? 'Pending' : 'Verify Profile'}
+              </Text>
             </TouchableOpacity>
             <TouchableOpacity
               style={{
@@ -356,6 +406,61 @@ const ProfileScreen = () => {
         </View>
 
       </ScrollView>
+
+      <Modal
+        visible={verifyModalVisible}
+        transparent
+        animationType="fade"
+        onRequestClose={() => setVerifyModalVisible(false)}
+      >
+        <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.5)', justifyContent: 'center', padding: 20 }}>
+          <View style={{ backgroundColor: '#FFF', borderRadius: 12, padding: 20 }}>
+            <Text style={{ fontSize: 18, fontWeight: 'bold', color: colors.textDark, marginBottom: 8 }}>
+              Verify Profile (Aadhaar)
+            </Text>
+            <Text style={{ fontSize: 13, color: colors.textLight, marginBottom: 14 }}>
+              Enter your 12-digit Aadhaar number. Our admin team will manually verify your profile.
+            </Text>
+            <TextInput
+              value={aadhaarInput}
+              onChangeText={setAadhaarInput}
+              placeholder="Enter 12-digit Aadhaar number"
+              keyboardType="number-pad"
+              maxLength={12}
+              style={{
+                borderWidth: 1,
+                borderColor: '#D1D5DB',
+                borderRadius: 8,
+                paddingHorizontal: 12,
+                paddingVertical: 10,
+                fontSize: 16,
+                marginBottom: 16,
+                color: colors.textDark,
+              }}
+            />
+            <View style={{ flexDirection: 'row', gap: 10 }}>
+              <TouchableOpacity
+                style={{ flex: 1, paddingVertical: 10, borderRadius: 8, backgroundColor: '#F3F4F6', alignItems: 'center' }}
+                onPress={() => setVerifyModalVisible(false)}
+                disabled={submittingAadhaar}
+              >
+                <Text style={{ color: colors.textDark, fontWeight: '600' }}>Cancel</Text>
+              </TouchableOpacity>
+              <TouchableOpacity
+                style={{ flex: 1, paddingVertical: 10, borderRadius: 8, backgroundColor: colors.primary, alignItems: 'center' }}
+                onPress={handleSubmitAadhaar}
+                disabled={submittingAadhaar}
+              >
+                {submittingAadhaar ? (
+                  <ActivityIndicator color="#FFF" size="small" />
+                ) : (
+                  <Text style={{ color: '#FFF', fontWeight: '600' }}>Submit</Text>
+                )}
+              </TouchableOpacity>
+            </View>
+          </View>
+        </View>
+      </Modal>
     </SafeAreaView>
   );
 };

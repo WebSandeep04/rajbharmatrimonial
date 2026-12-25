@@ -44,7 +44,7 @@ const ChatScreen = () => {
   const { userInfo } = useAppSelector((state) => state.auth);
   
   const currentUser: ChatUser | null = userInfo ? {
-    _id: userInfo.id?.toString(),
+    _id: String(userInfo.id ?? ''),
     name: userInfo.name || 'User',
     avatar: userInfo.avatar || userInfo.profile_photo || '',
   } : null;
@@ -141,9 +141,9 @@ const ChatScreen = () => {
               name: currentUser.name,
               avatar: currentUser.avatar,
             }}
-            placeholder="Type a message..."
             textInputProps={{
               editable: true,
+              placeholder: 'Type a message...',
             }}
             alwaysShowSend
             renderAvatar={null}

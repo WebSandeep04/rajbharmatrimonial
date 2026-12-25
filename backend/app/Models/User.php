@@ -73,6 +73,7 @@ class User extends Authenticatable
         'remember_token',
         'fcm_token',
         'firebase_uid',
+        'aadhaar_number',
     ];
 
     /**
