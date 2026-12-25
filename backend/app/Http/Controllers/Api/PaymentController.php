@@ -10,20 +10,33 @@ use Illuminate\Support\Facades\Log;
 
 class PaymentController extends Controller
 {
+    private const PLANS = [
+        'monthly' => [
+            'amount' => 99,
+            'description' => 'Premium Membership Monthly Plan',
+        ],
+    ];
+
     public function createOrder(Request $request)
     {
         $request->validate([
-            'amount' => 'required|numeric|min:1',
+            'plan_id' => 'nullable|string|in:monthly',
             'description' => 'nullable|string'
         ]);
 
-        $api = new Api(env('RAZORPAY_KEY'), env('RAZORPAY_SECRET'));
+        $plan = self::PLANS[$request->input('plan_id', 'monthly')];
+        $amount = $plan['amount'];
+        $description = $plan['description'];
+
+        $razorpayKey = config('services.razorpay.key');
+        $razorpaySecret = config('services.razorpay.secret');
+        $api = new Api($razorpayKey, $razorpaySecret);
 
         try {
             // Amount is in paise for INR, so multiply by 100
             $orderData = [
                 'receipt'         => 'rcptid_' . time(),
-                'amount'          => $request->amount * 100, 
+                'amount'          => $amount * 100, 
                 'currency'        => 'INR',
                 'payment_capture' => 1 // auto capture
             ];
@@ -31,21 +44,21 @@ class PaymentController extends Controller
             $razorpayOrder = $api->order->create($orderData);
 
             $payment = Payment::create([
-                'user_id' => auth()->id() ?? null,
+                'user_id' => auth()->id(),
                 'razorpay_order_id' => $razorpayOrder['id'],
-                'amount' => $request->amount,
+                'amount' => $amount,
                 'currency' => 'INR',
                 'status' => 'created',
-                'description' => $request->description ?? 'Premium Membership',
+                'description' => $description,
             ]);
 
             return response()->json([
                 'success' => true,
                 'order_id' => $razorpayOrder['id'],
-                'amount' => $request->amount,
+                'amount' => $amount,
                 'currency' => 'INR',
                 'payment_id' => $payment->id,
-                'key' => env('RAZORPAY_KEY')
+                'key' => $razorpayKey
             ]);
 
         } catch (\Exception $e) {
@@ -62,7 +75,7 @@ class PaymentController extends Controller
             'razorpay_signature' => 'required|string'
         ]);
 
-        $api = new Api(env('RAZORPAY_KEY'), env('RAZORPAY_SECRET'));
+        $api = new Api(config('services.razorpay.key'), config('services.razorpay.secret'));
 
         $attributes = [
             'razorpay_order_id' => $request->razorpay_order_id,
@@ -74,22 +87,24 @@ class PaymentController extends Controller
             $api->utility->verifyPaymentSignature($attributes);
             
             // Signature is valid, update payment record
-            $payment = Payment::where('razorpay_order_id', $request->razorpay_order_id)->first();
-            
-            if ($payment) {
+            $payment = Payment::where('razorpay_order_id', $request->razorpay_order_id)
+                ->where('user_id', $request->user()->id)
+                ->first();
+
+            if (!$payment) {
+                return response()->json(['success' => false, 'message' => 'Payment record not found'], 404);
+            }
+
+            if ($payment->status !== 'successful') {
                 $payment->update([
                     'razorpay_payment_id' => $request->razorpay_payment_id,
                     'razorpay_signature' => $request->razorpay_signature,
                     'status' => 'successful'
                 ]);
 
-                if ($payment->user_id) {
-                    $user = \App\Models\User::find($payment->user_id);
-                    if ($user) {
-                        $user->is_premium = 1;
-                        $user->save();
-                    }
-                }
+                $user = $request->user();
+                $user->is_premium = 1;
+                $user->save();
             }
 
             return response()->json(['success' => true, 'message' => 'Payment verified successfully']);

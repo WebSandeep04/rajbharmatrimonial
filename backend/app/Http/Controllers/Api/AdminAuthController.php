@@ -27,8 +27,13 @@ class AdminAuthController extends Controller
 
         return response()->json([
             'admin' => $admin,
-            'token' => $admin->createToken('admin-token')->plainTextToken,
+            'token' => $admin->createToken('admin-token', ['admin'])->plainTextToken,
         ]);
+    }
+
+    public function me(Request $request)
+    {
+        return response()->json($request->user());
     }
 
     public function logout(Request $request)

@@ -221,7 +221,7 @@ const HomeScreen = () => {
           <View style={localStyles.emptyContainer}>
             <Text style={localStyles.emptyTitle}>No Profiles Available</Text>
             <Text style={localStyles.emptySubtitle}>Check back later for new matches.</Text>
-            <TouchableOpacity style={localStyles.refreshBtn} onPress={fetchMatches}>
+            <TouchableOpacity style={localStyles.refreshBtn} onPress={() => fetchMatches(true)}>
               <RefreshCw size={18} color="#FFF" />
               <Text style={localStyles.refreshBtnText}>Refresh</Text>
             </TouchableOpacity>

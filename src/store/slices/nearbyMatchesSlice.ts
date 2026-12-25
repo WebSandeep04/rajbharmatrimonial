@@ -38,7 +38,11 @@ export const fetchNearbyMatches = createAsyncThunk(
          if (stateObj) userStateName = stateObj.name;
       }
 
-      const filtered = matchesRes.data.filter((profile: any) => {
+      const matchesList = Array.isArray(matchesRes.data)
+        ? matchesRes.data
+        : (matchesRes.data?.data || []);
+
+      const filtered = matchesList.filter((profile: any) => {
         if (!userCityName && !userStateName) return false;
         
         const pCity = profile.city ? String(profile.city).toLowerCase().trim() : '';

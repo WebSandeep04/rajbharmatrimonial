@@ -9,13 +9,14 @@ import { CheckCircle2, ChevronLeft, Crown } from 'lucide-react-native';
 import LinearGradient from 'react-native-linear-gradient';
 import { colors } from '../theme/colors';
 import AsyncStorage from '@react-native-async-storage/async-storage';
-import { useAppDispatch } from '../store/hooks';
+import { useAppDispatch, useAppSelector } from '../store/hooks';
 import { updateUserInfo } from '../store/slices/authSlice';
 
 const PremiumScreen = () => {
   const navigation = useNavigation<any>();
   const insets = useSafeAreaInsets();
   const dispatch = useAppDispatch();
+  const userInfo = useAppSelector((state) => state.auth.userInfo);
 
   const plans = [
     { name: 'Monthly Plan', price: '₹99 / month', recommended: true },
@@ -45,9 +46,9 @@ const PremiumScreen = () => {
         name: 'Rajbhar Matrimonial',
         order_id: orderData.order_id,
         prefill: {
-          email: 'test@example.com',
-          contact: '9999999999',
-          name: 'Test User'
+          email: userInfo?.email || '',
+          contact: userInfo?.phone || '',
+          name: userInfo?.name || ''
         },
         theme: { color: colors.primary }
       };

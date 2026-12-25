@@ -67,7 +67,7 @@ class AuthController extends Controller
             }
 
             // Create Sanctum Token
-            $token = $user->createToken('auth_token')->plainTextToken;
+            $token = $user->createToken('auth_token', ['user'])->plainTextToken;
             $firebaseToken = $auth->createCustomToken((string) $user->id)->toString();
 
             return response()->json([
@@ -78,7 +78,7 @@ class AuthController extends Controller
 
         } catch (\Exception $e) {
             Log::error('Firebase token verification failed: ' . $e->getMessage());
-            return response()->json(['message' => 'Unauthorized or Invalid Token', 'error' => $e->getMessage()], 401);
+            return response()->json(['message' => 'Unauthorized or Invalid Token'], 401);
         }
     }
 
@@ -175,7 +175,7 @@ class AuthController extends Controller
             return response()->json(['message' => 'Your account has been deactivated. Please contact support.'], 403);
         }
 
-        $token = $user->createToken('auth_token')->plainTextToken;
+        $token = $user->createToken('auth_token', ['user'])->plainTextToken;
 
         $firebaseToken = null;
         try {
@@ -216,12 +216,12 @@ class AuthController extends Controller
             'email' => 'required|email|exists:users,email',
         ]);
 
-        $otp = rand(100000, 999999);
+        $otp = (string) random_int(100000, 999999);
         
         DB::table('password_reset_tokens')->updateOrInsert(
             ['email' => $request->email],
             [
-                'token' => $otp, // Storing plaintext OTP for simple API verification
+                'token' => Hash::make($otp),
                 'created_at' => now()
             ]
         );
@@ -245,11 +245,15 @@ class AuthController extends Controller
 
         $record = DB::table('password_reset_tokens')
             ->where('email', $request->email)
-            ->where('token', $request->otp)
             ->first();
 
-        if (!$record) {
+        if (!$record || !Hash::check($request->otp, $record->token)) {
             return response()->json(['message' => 'Invalid OTP'], 400);
+        }
+
+        if (now()->diffInMinutes($record->created_at) > 15) {
+            DB::table('password_reset_tokens')->where('email', $request->email)->delete();
+            return response()->json(['message' => 'OTP has expired. Please request a new one.'], 400);
         }
 
         $user = User::where('email', $request->email)->first();
